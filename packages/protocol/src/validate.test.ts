@@ -32,6 +32,7 @@ const VALID: { [Type in ClientMessage["type"]]: Extract<ClientMessage, { type: T
   move: [{ type: "move", piece: 7, to: { r: 4, c: 2 } }],
   breakWall: [{ type: "breakWall", piece: 0, dir: "N" }],
   wall: [{ type: "wall", dir: "N" }, { type: "wall", dir: "E" }, { type: "wall", dir: "S" }, { type: "wall", dir: "W" }],
+  undo: [{ type: "undo" }],
   dev_jump: [{ type: "dev_jump", preset: "scenario:duel-basic" }],
   dev_action: [
     { type: "dev_action", action: "fillAndStart", players: 4, botKind: "random" },

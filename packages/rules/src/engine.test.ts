@@ -109,8 +109,12 @@ test("a piece moves 0, 1 or 2 steps, straight or around a corner", () => {
     assert.ok(moved?.type === "moved");
     assert.equal(moved.path.length, length);
     assert.deepEqual([moved.path[0], moved.path.at(-1)], [parseCell("d4"), parseCell(cell)]);
-    assert.deepEqual(state.phase, { at: "wall", turn: 0, piece: 0 });
+    assert.deepEqual(state.phase, { at: "wall", turn: 0, piece: 0, origin: parseCell("d4") });
+    const undone = play(state, 0, "undo").state;
+    assert.deepEqual([undone.phase, undone.pieces], [open.phase, open.pieces]);
+    refused(state, 1, "undo", "notYourTurn");
   }
+  refused(open, 0, "undo", "wrongPhase");
   refused(open, 0, "move 0 d7", "unreachable");
   refused(open, 0, "move 0 f5", "unreachable");
   refused(open, 0, "move 1 a2", "notYourPiece");

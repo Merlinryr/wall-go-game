@@ -137,6 +137,7 @@ function commandText(command: Command): string {
     case "move": return `move ${command.piece} ${cellName(command.to)}`;
     case "breakWall": return `break ${command.piece} ${command.dir}`;
     case "wall": return `wall ${command.dir}`;
+    case "undo": return "undo";
   }
 }
 

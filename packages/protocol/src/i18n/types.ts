@@ -70,7 +70,7 @@ export type Messages = {
       breakHint: string;
       mustBreak: string;
     };
-    wall: { heading: string; hint: string };
+    wall: { heading: string; hint: string; undo: string };
     over: {
       youWon: string;
       gameOver: string;

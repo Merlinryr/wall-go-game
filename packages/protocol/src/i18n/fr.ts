@@ -73,7 +73,7 @@ export const fr: Messages = {
       breakHint: "Détruisez un mur à côté de votre pion, puis déplacez-vous. Une seule fois par partie.",
       mustBreak: "Vos pions sont bloqués. Brisez d'abord un mur.",
     },
-    wall: { heading: "Placez un mur", hint: "Choisissez un côté du pion déplacé." },
+    wall: { heading: "Placez un mur", hint: "Choisissez un côté du pion déplacé.", undo: "Annuler le déplacement" },
     over: {
       youWon: "Victoire !",
       gameOver: "Fin de partie",

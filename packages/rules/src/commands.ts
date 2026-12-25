@@ -39,6 +39,7 @@ export function parseRuleCommand(verb: string, args: string[]): Command {
     case "move": return { type: "move", piece: parsePiece(args[0]), to: parseCell(args[1]) };
     case "break": return { type: "breakWall", piece: parsePiece(args[0]), dir: parseDir(args[1]) };
     case "wall": return { type: "wall", dir: parseDir(args[0]) };
+    case "undo": return { type: "undo" };
     default: throw new Error(`Unknown command "${verb}"`);
   }
 }

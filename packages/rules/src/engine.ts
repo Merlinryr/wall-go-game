@@ -98,8 +98,9 @@ function placePiece(state: State, { turn, step, total }: Extract<Phase, { at: "p
 }
 
 function movePiece(state: State, player: PlayerId, piece: number, path: Cell[]): GameEvent[] {
+  const { r, c } = state.pieces[piece]!;
   Object.assign(state.pieces[piece]!, path.at(-1));
-  state.phase = { at: "wall", turn: player, piece };
+  state.phase = { at: "wall", turn: player, piece, origin: { r, c } };
   return [{ type: "moved", player, piece, path }];
 }
 
@@ -160,6 +161,16 @@ export function apply(input: State, from: PlayerId, command: Command): Step | Re
       if (!edge) return refuse("borderEdge", "The outer border cannot change");
       if (hasWall(input, edge)) return refuse("wallExists", "There is already a wall on this side");
       return commit(input, (state) => placeWall(state, from, phase.piece, command.dir));
+    }
+    // Takes back the move only; a Wall Break stays spent. No event, so the server shows the result at once.
+    case "undo": {
+      if (phase.at !== "wall" || !phase.origin) return wrongPhase(phase);
+      const { piece, origin } = phase;
+      return commit(input, (state) => {
+        Object.assign(state.pieces[piece]!, origin);
+        state.phase = { at: "move", turn: from };
+        return [];
+      });
     }
   }
 }

@@ -37,7 +37,8 @@ export type Player = {
 export type Phase =
   | { at: "place"; turn: PlayerId; step: number; total: number }
   | { at: "move"; turn: PlayerId }
-  | { at: "wall"; turn: PlayerId; piece: number }
+  /** `origin` is where the piece stood before its move, for `undo`. */
+  | { at: "wall"; turn: PlayerId; piece: number; origin?: Cell }
   | { at: "over"; winners: PlayerId[] };
 
 export type State = Board & {
@@ -57,7 +58,8 @@ export type Command =
   | { type: "place"; r: number; c: number }
   | { type: "move"; piece: number; to: Cell }
   | { type: "breakWall"; piece: number; dir: Dir }
-  | { type: "wall"; dir: Dir };
+  | { type: "wall"; dir: Dir }
+  | { type: "undo" };
 
 /** A component. No `owner` means empty or contested. */
 export type TerritoryInfo = { cells: Cell[]; owner?: PlayerId };

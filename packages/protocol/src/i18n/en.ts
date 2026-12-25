@@ -73,7 +73,7 @@ export const en: Messages = {
       breakHint: "Destroy one wall next to your piece, then move. You can do this only once.",
       mustBreak: "Your pieces cannot move. Break a wall first.",
     },
-    wall: { heading: "Place a wall", hint: "Pick a side of the piece you moved." },
+    wall: { heading: "Place a wall", hint: "Pick a side of the piece you moved.", undo: "Undo move" },
     over: {
       youWon: "You won!",
       gameOver: "Game over",

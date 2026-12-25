@@ -5,7 +5,7 @@ import { el } from "../atoms/el.ts";
 import { gridBoard } from "../molecules/gridBoard.ts";
 import { turnShell } from "../molecules/turnShell.ts";
 
-export function wallView(context: Context, { turn, piece }: Extract<Phase, { at: "wall" }>): HTMLElement {
+export function wallView(context: Context, { turn, piece, origin }: Extract<Phase, { at: "wall" }>): HTMLElement {
   const { t, view, send } = context;
   const mine = turn === view.me.id;
   const label = (dir: Dir) => `${t.phone.wall.heading}: ${t.dirs[dir]}`;
@@ -17,5 +17,7 @@ export function wallView(context: Context, { turn, piece }: Extract<Phase, { at:
     }),
     mine && el("div", { class: "thumbs" }, ...DIRS.map((dir) =>
       button({ testid: `wall-btn-${dir}`, label: label(dir), disabled: !view.legalWalls.includes(dir), onclick: () => tap(dir) }, t.dirs[dir]))),
+    mine && origin && el("div", { class: "actions" },
+      button({ testid: "undo", onclick: () => send({ type: "undo" }) }, t.phone.wall.undo)),
   );
 }

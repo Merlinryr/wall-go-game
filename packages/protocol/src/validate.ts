@@ -145,6 +145,7 @@ const clientShapes: Shapes<ClientMessage> = {
   move: { piece, to: object(cell) },
   breakWall: { piece, dir },
   wall: { dir },
+  undo: {},
   dev_jump: { preset },
   dev_action: {
     action: oneOf("fillAndStart", "expireNow", "resetRoom", "setTimerMode"),

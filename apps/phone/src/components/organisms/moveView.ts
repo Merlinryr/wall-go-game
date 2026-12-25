@@ -26,6 +26,8 @@ export function moveView(context: Context, { turn }: Extract<Phase, { at: "move"
     gridBoard(context, {
       selected,
       onCell({ r, c }, on) {
+        // A second tap on the selected piece drops the selection; only the Stay button makes a 0-step move.
+        if (on && on.id === selected) return { kind: "pick", tap: () => change({ piece: undefined }) };
         if (targets.some((to) => to.r === r && to.c === c)) return { kind: "go", tap: () => go(r, c) };
         if (on && pool.has(on.id)) return { kind: "pick", tap: () => change({ piece: on.id }) };
       },
