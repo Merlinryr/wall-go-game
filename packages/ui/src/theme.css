@@ -1,0 +1,251 @@
+:root {
+  color-scheme: dark;
+  --bg: #0c1118;
+  --surface: #151c26;
+  --surface-2: #1e2836;
+  --border: #2e3b4e;
+  --text: #eef2f7;
+  --muted: #9aa7b8;
+  --accent: #38bdf8;
+  --accent-ink: #07131d;
+  --good: #4ade80;
+  --warn: #fbbf24;
+  --bad: #f87171;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  line-height: 1.45;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, p {
+  margin: 0;
+}
+
+button, input, select {
+  font: inherit;
+  color: inherit;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.55rem 0.95rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 120ms ease, border-color 120ms ease, opacity 120ms ease;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn-danger {
+  border-color: color-mix(in srgb, var(--bad) 55%, var(--border));
+  color: var(--bad);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+}
+
+.btn[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.badge-good {
+  border-color: color-mix(in srgb, var(--good) 50%, var(--border));
+  color: var(--good);
+}
+
+.badge-warn {
+  border-color: color-mix(in srgb, var(--warn) 50%, var(--border));
+  color: var(--warn);
+}
+
+.badge-bad {
+  border-color: color-mix(in srgb, var(--bad) 50%, var(--border));
+  color: var(--bad);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.6rem 0.9rem;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  border-bottom: 1px solid var(--border);
+}
+
+/* 2D board: shared by the phone controller and the screen fallback. */
+.grid-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+  width: 100%;
+  aspect-ratio: 1;
+  background: #080c12;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  margin: 3px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--surface-2);
+}
+
+.cell.owned {
+  background: color-mix(in srgb, var(--team) 32%, var(--surface));
+}
+
+.piece, .mark {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--team);
+  color: var(--accent-ink);
+  font-family: var(--mono);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.piece {
+  width: 66%;
+  aspect-ratio: 1;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.55);
+}
+
+.piece.active {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--team);
+}
+
+.mark {
+  flex-shrink: 0;
+  width: 1.3rem;
+  height: 1.3rem;
+  font-size: 0.8rem;
+}
+
+/* `--r` and `--c` come from the canonical edge: h is below its cell, v is right of its cell. */
+.edge {
+  --size: calc(100% / 7);
+  --thick: 7px;
+  position: absolute;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--team);
+}
+
+.edge[data-axis="h"] {
+  left: calc(var(--c) * var(--size) + 1px);
+  top: calc((var(--r) + 1) * var(--size) - var(--thick) / 2);
+  width: calc(var(--size) - 2px);
+  height: var(--thick);
+}
+
+.edge[data-axis="v"] {
+  left: calc((var(--c) + 1) * var(--size) - var(--thick) / 2);
+  top: calc(var(--r) * var(--size) + 1px);
+  width: var(--thick);
+  height: calc(var(--size) - 2px);
+}
+
+.break-icon {
+  flex-shrink: 0;
+  width: 1rem;
+  height: 0.4rem;
+  border-radius: 2px;
+  background: linear-gradient(105deg, var(--team) 40%, transparent 41% 59%, var(--team) 60%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+[hidden] {
+  display: none !important;
+}

@@ -1,0 +1,26 @@
+{
+  "name": "wall-go-game",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.14.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "node apps/server/src/dev.ts",
+    "build": "pnpm --filter @wallgo/phone build && pnpm --filter @wallgo/screen build",
+    "start": "node apps/server/src/index.ts",
+    "play": "node tools/play.ts",
+    "sim": "node tools/sim.ts",
+    "tunnel": "node tools/tunnel.ts",
+    "test": "tsc && pnpm --filter @wallgo/phone typecheck && pnpm --filter @wallgo/screen typecheck && node --test \"packages/*/src/*.test.ts\" \"packages/protocol/src/i18n/*.test.ts\" \"apps/server/src/*.test.ts\" \"apps/screen/src/utils/*.test.ts\" \"apps/screen/src/world/*.test.ts\" \"tools/*.test.ts\"",
+    "test:e2e": "node --test tests/e2e.test.ts"
+  },
+  "devDependencies": {
+    "@wallgo/protocol": "workspace:*",
+    "@wallgo/rules": "workspace:*",
+    "@types/node": "^26.6.12",
+    "playwright-core": "^1.52.0",
+    "typescript": "^5.9.3"
+  }
+}

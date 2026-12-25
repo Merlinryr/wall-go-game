@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "name": "stage",
+      "type": "Renderer",
+      "stages": {
+        "draw": [
+          { "name": "Shadows" },
+          { "name": "Board" },
+          { "name": "Garden" },
+          { "name": "Air" },
+          { "name": "Focus", "after": ["Air"] },
+          { "name": "Bloom" }
+        ]
+      }
+    }
+  ],
+  "output": "stage",
+  "degrade": ["Focus"],
+  "settings": {
+    "sun": { "azimuth": -52, "elevation": 42, "intensity": 5.2 },
+    "lighting": { "ambient": 0.5, "rim": 0.6, "lamps": 0.9 },
+    "board": { "wallGlow": 0.12, "territoryGlow": 0.1 },
+    "garden": { "wind": 1 },
+    "air": { "haze": 0.03, "shafts": 0.07, "occlusion": 1, "blur": 0.011 },
+    "bloom": { "intensity": 0.12, "threshold": 1.2, "knee": 0.5, "radius": 1 },
+    "grade": { "exposure": 0.95, "saturation": 1.4, "contrast": 1.2, "vignette": 0.25, "grain": 0.006 }
+  }
+}

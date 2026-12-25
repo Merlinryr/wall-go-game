@@ -1,0 +1,358 @@
+#app {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.phone-bar {
+  display: grid;
+  justify-content: stretch;
+  gap: 0.45rem;
+}
+
+.phone-bar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.header-actions .btn {
+  min-height: 36px;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.82rem;
+}
+
+.timer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.88rem;
+}
+
+.clock {
+  font-family: var(--mono);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.toast:empty {
+  display: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 15%, var(--surface));
+}
+
+main {
+  padding: 0.75rem 0.75rem 4rem;
+  max-width: 520px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+main:is([data-lock="paused"], [data-lock="offline"]) {
+  opacity: 0.5;
+}
+
+.view-shell {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.stack {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.7rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.code-input {
+  font-family: var(--mono);
+  font-size: 1.35rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.list-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.list-row.me {
+  border-color: var(--team, var(--accent));
+}
+
+.grow {
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+
+.status-line {
+  padding: 0.4rem 0;
+}
+
+.list-row.winner {
+  background: color-mix(in srgb, var(--team) 18%, var(--surface));
+}
+
+.rank-detail {
+  display: block;
+}
+
+.winner-line {
+  font-size: 1.1rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.turn-view {
+  gap: 0.6rem;
+}
+
+.strip {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.strip-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.1rem 0.35rem;
+  padding: 0.3rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.strip-item[aria-current] {
+  border-color: var(--team);
+  box-shadow: inset 0 0 0 1px var(--team);
+}
+
+.strip-item .break-icon {
+  margin-left: auto;
+}
+
+.strip-name {
+  width: 100%;
+  overflow: hidden;
+  font-size: 0.78rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.strip-item.me .strip-name {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.turn-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.turn-title h1 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 1.25rem;
+  color: var(--team);
+}
+
+/* Two lines, so the board does not jump when the hint changes. */
+.turn-head .hint {
+  min-height: 2.6em;
+  line-height: 1.3;
+}
+
+.grid-board {
+  max-width: min(100%, 72vh);
+  justify-self: center;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.cell[data-action], .side {
+  cursor: pointer;
+}
+
+.cell[data-action="place"] {
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface-2));
+}
+
+.cell[data-action="pick"] .piece {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text);
+}
+
+.cell[data-action="go"] {
+  background: color-mix(in srgb, var(--good) 40%, var(--surface));
+  box-shadow: inset 0 0 0 2px var(--good);
+}
+
+.cell[data-action="go"]:not(:has(.piece))::after {
+  content: "";
+  width: 28%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--good);
+}
+
+:is(.cell, .side):focus-visible {
+  z-index: 3;
+  outline: 3px solid var(--text);
+  outline-offset: 1px;
+}
+
+/* A wide touch area around a thin visible bar. */
+.side {
+  --thick: 26px;
+  z-index: 2;
+  background: none;
+}
+
+.side::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  border-radius: 4px;
+  background: var(--good);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 10px var(--good);
+  animation: breathe 700ms ease-in-out infinite alternate;
+}
+
+.side[data-axis="h"]::before {
+  height: 9px;
+}
+
+.side[data-axis="v"]::before {
+  width: 9px;
+}
+
+.side-break::before {
+  background: repeating-linear-gradient(45deg, var(--bad) 0 5px, var(--text) 5px 8px);
+  box-shadow: 0 0 0 2px var(--bg), 0 0 10px var(--bad);
+}
+
+@keyframes breathe {
+  to { opacity: 0.55; }
+}
+
+.actions {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+
+.actions .break-icon {
+  --team: currentColor;
+}
+
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.thumbs .btn {
+  min-height: 52px;
+  padding: 0.4rem;
+}
+
+.draft {
+  display: flex;
+  justify-content: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.draft li {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--team);
+  color: var(--accent-ink);
+  font: 800 0.8rem/1 var(--mono);
+}
+
+.draft li:not([style]) {
+  background: var(--surface-2);
+}
+
+.draft li[aria-current] {
+  background: none;
+  color: var(--team);
+  box-shadow: inset 0 0 0 2px var(--team);
+}
+
+/* Fixed, so a beat never moves the board. */
+.beat-pill {
+  position: fixed;
+  inset: auto 0.75rem max(0.75rem, env(safe-area-inset-bottom));
+  z-index: 20;
+  display: grid;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.beat-pill p {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--team);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.9rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}

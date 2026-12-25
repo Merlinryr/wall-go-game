@@ -1,0 +1,125 @@
+export type PlayerId = number;
+
+export const BOARD_SIZE = 7;
+export const MIN_PLAYERS = 2;
+export const MAX_PLAYERS = 4;
+export const MAX_TURN_SECONDS = 180;
+
+export const DIRS = ["N", "E", "S", "W"] as const;
+export type Dir = (typeof DIRS)[number];
+
+export const BOT_KINDS = ["random", "greedy", "blocker"] as const;
+export type BotKind = (typeof BOT_KINDS)[number];
+
+export const WALL_BREAK_MODES = ["off", "auto", "on"] as const;
+export type WallBreakMode = (typeof WALL_BREAK_MODES)[number];
+
+export type GameConfig = { turnSeconds: number; wallBreak: WallBreakMode };
+export const DEFAULT_CONFIG: GameConfig = { turnSeconds: 0, wallBreak: "auto" };
+
+export type Cell = { r: number; c: number };
+export type WallAxis = "h" | "v";
+/** `h` separates `(r,c)` and `(r+1,c)`. `v` separates `(r,c)` and `(r,c+1)`. */
+export type Edge = { axis: WallAxis; r: number; c: number };
+export type Wall = Edge & { owner: PlayerId };
+/** `id` is the index in `pieces`. */
+export type Piece = Cell & { id: number; owner: PlayerId };
+export type Board = { pieces: Piece[]; walls: Wall[] };
+
+export type Player = {
+  id: PlayerId;
+  name: string;
+  wallBreaks: number;
+  score: number;
+  largest: number;
+};
+
+export type Phase =
+  | { at: "place"; turn: PlayerId; step: number; total: number }
+  | { at: "move"; turn: PlayerId }
+  | { at: "wall"; turn: PlayerId; piece: number }
+  | { at: "over"; winners: PlayerId[] };
+
+export type State = Board & {
+  config: GameConfig;
+  phase: Phase;
+  players: Player[];
+  /** Completed turns, skips not included. */
+  turnCount: number;
+  seq: number;
+  inactive?: PlayerId[];
+  rng: number;
+  /** Fixed draws used before the PRNG (scenarios and tests only). */
+  fixed: number[];
+};
+
+export type Command =
+  | { type: "place"; r: number; c: number }
+  | { type: "move"; piece: number; to: Cell }
+  | { type: "breakWall"; piece: number; dir: Dir }
+  | { type: "wall"; dir: Dir };
+
+/** A component. No `owner` means empty or contested. */
+export type TerritoryInfo = { cells: Cell[]; owner?: PlayerId };
+export type Score = { player: PlayerId; score: number; largest: number };
+
+export type GameEvent =
+  | { type: "placed"; player: PlayerId; piece: number; cell: Cell }
+  | { type: "wallBroken"; player: PlayerId; piece: number; wall: Wall }
+  /** `path` goes from the start cell to the landing cell. One cell means the piece stayed. */
+  | { type: "moved"; player: PlayerId; piece: number; path: Cell[] }
+  | { type: "walled"; player: PlayerId; piece: number; wall: Wall }
+  | { type: "skipped"; player: PlayerId }
+  | { type: "over"; winners: PlayerId[]; scores: Score[] };
+
+export const RULE_ERROR_CODES = [
+  "unknownPlayer",
+  "gameOver",
+  "notYourTurn",
+  "wrongPhase",
+  "outOfBounds",
+  "occupied",
+  "notYourPiece",
+  "cannotStay",
+  "unreachable",
+  "noWallBreaks",
+  "borderEdge",
+  "noWallThere",
+  "noMoveAfterBreak",
+  "wallExists",
+] as const;
+export type RuleErrorCode = (typeof RULE_ERROR_CODES)[number];
+export type RuleErrorParams = { turn?: PlayerId; phase?: Phase["at"] };
+export type Refusal = { refused: string; code: RuleErrorCode; params?: RuleErrorParams };
+export type Step = { state: State; events: GameEvent[] };
+
+export type PublicPlayer = {
+  id: PlayerId;
+  name: string;
+  wallBreaks: number;
+  score: number;
+  largest: number;
+};
+/** Wall Go has no hidden player information. */
+export type PrivatePlayer = PublicPlayer;
+
+export type LegalMove = { piece: number; to: Cell[] };
+export type LegalBreak = { piece: number; dir: Dir; wall: Wall };
+
+type SharedView = Board & {
+  config: GameConfig;
+  boardSize: number;
+  phase: Phase;
+  players: PublicPlayer[];
+  turnCount: number;
+  seq: number;
+  territories: TerritoryInfo[];
+  /** Hints for the player whose turn it is. Empty outside their phase. */
+  legalMoves: LegalMove[];
+  legalBreaks: LegalBreak[];
+  legalWalls: Dir[];
+};
+
+export type ScreenView = SharedView & { viewer: "screen" };
+export type PlayerView = SharedView & { viewer: PlayerId; me: PrivatePlayer };
+export type GameView = ScreenView | PlayerView;

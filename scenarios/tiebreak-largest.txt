@@ -1,0 +1,41 @@
+# 24 cells each. Ana owns 23 + 1, Ben owns one territory of 24, so Ben wins. G7 is empty and scores for nobody.
+new 2 1
+ana place a1
+ben place b5
+ben place d4
+ana place c4
+ana place b3
+ben place f7
+ben place g6
+ana place f3
+
+ana move 0 a1
+ana wall e
+ben move 1 b5
+ben wall n
+ana move 0 a1
+ana wall s
+ben move 2 d4
+ben wall n
+ana move 3 c4
+ana wall s
+ben move 2 e4
+ben wall n
+ana move 3 c4
+ana wall e
+ben move 5 f7
+ben wall e
+ana move 4 a4        # corner move
+ana wall s
+ben move 6 g6
+ben wall s
+ana move 7 f3
+ana wall s
+expect phase move
+ben move 6 g4
+ben wall n
+
+expect phase over
+expect ana 24 largest=23
+expect ben 24 largest=24
+expect winners ben

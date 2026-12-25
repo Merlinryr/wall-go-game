@@ -1,0 +1,17 @@
+# 3 players: Ben is boxed in on A1 and B1. The next wall ends Ana's turn, and Ben is skipped.
+new 3 1 break=off
+ana place b2
+ben place a1
+chloe place c1
+chloe place g7
+ben place b1
+ana place g4
+
+ana move 0 b2
+ana wall n
+ben move 1 a1
+ben wall s
+chloe move 3 g7
+chloe wall n
+expect phase move
+expect turn ana

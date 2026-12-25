@@ -1,0 +1,57 @@
+# 3 players: Ana is sealed in A1 and B1, breaks out through B1, and closes a larger territory.
+new 3 1
+ana place a1
+ben place g1
+chloe place c2
+chloe place d5
+ben place f1
+ana place b1
+expect ana 0 breaks=1
+
+ana move 0 a1
+ana wall s
+ben move 1 g1
+ben wall s
+chloe move 2 b2
+chloe wall n
+
+ana move 5 b1
+ana wall e
+expect ana 2 largest=2
+ben move 4 f1
+ben wall s
+chloe move 2 c3      # corner move
+chloe wall s
+
+# Ana has no legal move, but she can break a wall, so she is not skipped.
+expect turn ana
+ana break 5 s
+expect phase move
+expect turn ana
+expect ana 0 breaks=0
+ana move 5 b2
+ana wall s
+ben move 4 e1
+ben wall s
+chloe move 3 d5
+chloe wall s
+
+ana move 5 b2
+ana wall e
+ben move 4 d1
+ben wall s
+chloe move 3 d4
+chloe wall e
+
+ana move 5 b2
+ana wall w
+expect ana 3 largest=3
+expect phase move
+ben move 4 d1
+ben wall w
+
+expect phase over
+expect winners chloe
+expect ana 3 largest=3 breaks=0
+expect ben 4 largest=4 breaks=1
+expect chloe 42 largest=42 breaks=1

@@ -1,0 +1,35 @@
+# 2 players: draft, moves of 0, 1 and 2 steps, one wall line, then separation.
+new 2 1
+ana place b2
+ben place a4
+ben place c4
+ana place d3
+ana place f3
+ben place e4
+ben place g5
+ana place g1
+expect phase move
+expect turn ana
+
+ana move 0 b3        # 1 step
+expect phase wall
+ana wall s
+ben move 1 a4        # stay
+ben wall n
+ana move 3 d3
+ana wall s
+ben move 2 c4
+ben wall n
+ana move 4 f3
+ana wall s
+ben move 5 e4
+ben wall n
+expect phase move
+ana move 7 g3        # 2 steps
+ana wall s
+
+# Ana owns rows 1 to 3, Ben owns rows 4 to 7.
+expect phase over
+expect winners ben
+expect ana 21 largest=21
+expect ben 28 largest=28

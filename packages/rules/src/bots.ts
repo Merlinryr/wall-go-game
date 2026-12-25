@@ -1,0 +1,155 @@
+import { cellIndex, CELLS, legalWallsAt, LINKS, pieceAt, wallFromEdge, wallKey, withoutWall } from "./board.ts";
+import { apply, newGame } from "./engine.ts";
+import { createRng, type Rng } from "./random.ts";
+import {
+  DEFAULT_CONFIG, DIRS,
+  type Board, type BotKind, type Cell, type Command, type Dir, type GameConfig, type PlayerId, type PlayerView, type State,
+} from "./types.ts";
+import { viewFor } from "./view.ts";
+
+export type GameStats = {
+  players: number;
+  turns: number;
+  winners: PlayerId[];
+  walls: number;
+  breaks: number;
+  skips: number;
+  /** Best score minus worst score. */
+  spread: number;
+};
+
+const RANDOM_BREAK_CHANCE = 0.1;
+/** Value that a Wall Break must add before a bot uses it. */
+const BREAK_GAIN = 4;
+const SIDE_BONUS = 1;
+const FREE = -1;
+const CONTESTED = -2;
+
+/** Cells that each player reaches before every rival. A sealed territory counts in full. */
+function reachAreas(board: Board, playerCount: number): number[] {
+  const walled = new Uint8Array(2 * CELLS.length);
+  for (const wall of board.walls) walled[wallKey(wall)] = 1;
+  const owner = new Int8Array(CELLS.length).fill(FREE);
+  const distance = new Int8Array(CELLS.length);
+  const queue = board.pieces.map((piece) => {
+    owner[cellIndex(piece)] = piece.owner;
+    return cellIndex(piece);
+  });
+  for (const from of queue) {
+    for (const { to, wall } of LINKS[from]!) {
+      if (walled[wall]) continue;
+      if (owner[to] === FREE) {
+        owner[to] = owner[from]!;
+        distance[to] = distance[from]! + 1;
+        queue.push(to);
+      } else if (distance[to] === distance[from]! + 1 && owner[to] !== owner[from]) {
+        owner[to] = CONTESTED;
+      }
+    }
+  }
+  const areas = Array<number>(playerCount).fill(0);
+  for (const id of owner) if (id >= 0) areas[id]! += 1;
+  return areas;
+}
+
+type Evaluate = (board: Board, me: PlayerId, playerCount: number) => number;
+
+const EVALUATE: Record<BotKind, Evaluate> = {
+  random: () => 0,
+  greedy: (board, me, playerCount) => reachAreas(board, playerCount)[me]!,
+  blocker: (board, me, playerCount) => {
+    const rivalArea = reachAreas(board, playerCount).reduce((sum, area, id) => sum + (id === me ? 0 : area), 0);
+    const closedSides = board.pieces.reduce((sum, piece) =>
+      sum + (piece.owner === me ? 0 : DIRS.length - legalWallsAt(board, piece).length), 0);
+    return closedSides * SIDE_BONUS - rivalArea;
+  },
+};
+
+/** Best option, with an even draw between equal ones. */
+function pick<T>(options: T[], value: (option: T) => number, rng: Rng): T | undefined {
+  const values = options.map(value);
+  const top = Math.max(...values);
+  const best = options.filter((_, i) => values[i] === top);
+  return best[Math.floor(rng() * best.length)];
+}
+
+const withPiece = (board: Board, id: number, owner: PlayerId, { r, c }: Cell): Board =>
+  ({ walls: board.walls, pieces: [...board.pieces.filter((piece) => piece.id !== id), { id, owner, r, c }] });
+
+const withWall = (board: Board, owner: PlayerId, cell: Cell, dir: Dir): Board =>
+  ({ pieces: board.pieces, walls: [...board.walls, { ...wallFromEdge(cell, dir)!, owner }] });
+
+/** Reads only `PlayerView`, so bots know what a player knows. */
+export function chooseBotCommand(view: PlayerView, rng: Rng, kind: BotKind = "random"): Command | null {
+  const { phase, viewer: me } = view;
+  if (phase.at === "over" || phase.turn !== me) return null;
+  const value = (board: Board) => EVALUATE[kind](board, me, view.players.length);
+
+  switch (phase.at) {
+    case "place": {
+      const free = CELLS.filter((cell) => !pieceAt(view, cell));
+      const cell = pick(free, (to) => value(withPiece(view, view.pieces.length, me, to)), rng)!;
+      return { type: "place", ...cell };
+    }
+    case "move": {
+      const broken = pick(view.legalBreaks, ({ wall }) => value(withoutWall<Board>(view, wall)), rng);
+      if (broken) {
+        const useful = kind === "random"
+          ? rng() < RANDOM_BREAK_CHANCE
+          : value(withoutWall<Board>(view, broken.wall)) - value(view) >= BREAK_GAIN;
+        if (useful || !view.legalMoves.length) return { type: "breakWall", piece: broken.piece, dir: broken.dir };
+      }
+      const moves = view.legalMoves.flatMap(({ piece, to }) => to.map((cell) => ({ piece, to: cell })));
+      const move = pick(moves, ({ piece, to }) => {
+        const moved = withPiece(view, piece, me, to);
+        return Math.max(...legalWallsAt(moved, to).map((dir) => value(withWall(moved, me, to, dir))));
+      }, rng)!;
+      return { type: "move", ...move };
+    }
+    case "wall": {
+      const cell = view.pieces[phase.piece]!;
+      return { type: "wall", dir: pick(view.legalWalls, (dir) => value(withWall(view, me, cell, dir)), rng)! };
+    }
+  }
+}
+
+/** Plays for an absent player. Uses a Wall Break only when it is the only legal action. */
+export const chooseIdleCommand = (view: PlayerView, rng: Rng): Command | null =>
+  chooseBotCommand(view.legalMoves.length ? { ...view, legalBreaks: [] } : view, rng, "random");
+
+export function playBotGame(
+  names: string[],
+  seed: number,
+  kinds: BotKind[] = names.map(() => "random"),
+  config: GameConfig = DEFAULT_CONFIG,
+): { state: State; stats: GameStats } {
+  const rng = createRng(seed);
+  let state = newGame(names, seed, config);
+  let breaks = 0;
+  let skips = 0;
+
+  while (state.phase.at !== "over") {
+    const { turn } = state.phase;
+    const step = apply(state, turn, chooseBotCommand(viewFor(state, turn), rng, kinds[turn])!);
+    if ("refused" in step) throw new Error(step.refused);
+    state = step.state;
+    for (const { type } of step.events) {
+      if (type === "wallBroken") breaks += 1;
+      if (type === "skipped") skips += 1;
+    }
+  }
+
+  const scores = state.players.map(({ score }) => score);
+  return {
+    state,
+    stats: {
+      players: state.players.length,
+      turns: state.turnCount,
+      winners: [...state.phase.winners],
+      walls: state.walls.length,
+      breaks,
+      skips,
+      spread: Math.max(...scores) - Math.min(...scores),
+    },
+  };
+}
