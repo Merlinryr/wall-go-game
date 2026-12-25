@@ -105,6 +105,46 @@ export const fr: Messages = {
     playAgain: "Rejouer",
     returnLobby: "Salon",
   },
+  rules: {
+    open: "Règles",
+    title: "Règles de Wall Go",
+    close: "Fermer",
+    intro: "Enfermez plus de cases dans vos murs que vos adversaires sur le plateau 7×7.",
+    sections: [
+      {
+        heading: "Mise en place",
+        points: [
+          "À 2 joueurs : 4 pions chacun ; à 3 ou 4 joueurs : 2 pions chacun.",
+          "Placez vos pions sur des cases vides en serpent (1 → N, puis N → 1).",
+          "Le joueur 1 joue le premier tour après le placement.",
+        ],
+      },
+      {
+        heading: "À votre tour",
+        points: [
+          "Déplacez un de vos pions de 0, 1 ou 2 cases orthogonales (en ligne droite ou en angle).",
+          "Impossible de traverser un mur, le bord ou un pion ; rester sur place (0 case) exige une case voisine libre et ouverte.",
+          "Placez ensuite un mur sur un côté intérieur libre (N, E, S, O) de ce pion. Les murs bloquent tout le monde.",
+        ],
+      },
+      {
+        heading: "Brise-mur",
+        points: [
+          "Quand il est actif (par défaut à 3–4 joueurs), chaque joueur dispose d'1 Brise-mur pour toute la partie.",
+          "Avant de bouger, détruisez un mur intérieur touchant un de vos pions, puis déplacez-vous et posez un mur.",
+          "Le Brise-mur n'est autorisé que s'il vous laisse au moins un déplacement légal.",
+        ],
+      },
+      {
+        heading: "Fin de partie et score",
+        points: [
+          "Un joueur sans action légale passe son tour.",
+          "La partie s'arrête dès qu'aucune zone ne réunit deux joueurs, ou que personne ne peut jouer.",
+          "Chaque case d'une zone ne contenant que vos pions vaut 1 point. En cas d'égalité, la plus grande zone départage ; sinon la victoire est partagée.",
+        ],
+      },
+    ],
+  },
   events: {
     placed: (name, cell) => `${name} place un pion en ${cellLabel(cell)}.`,
     wallBroken: (name, wall) => `${name} brise le mur ${wallLabel(wall)}.`,

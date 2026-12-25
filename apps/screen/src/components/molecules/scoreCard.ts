@@ -8,7 +8,7 @@ import { mark } from "../atoms/mark.ts";
 export function scoreCard(t: Messages, phase: Phase, { id, name, score, largest, wallBreaks }: PublicPlayer, away: boolean) {
   const active = phase.at !== "over" && phase.turn === id;
   return el("article", {
-    class: "panel player-card", style: `--team:${playerColor(id)}`, "aria-current": active && "true", "data-testid": `player-${id}`,
+    class: "cloth player-card", style: `--team:${playerColor(id)}`, "aria-current": active && "true", "data-testid": `player-${id}`,
   }, [
     el("div", { class: "score-name" }, [mark(id), el("strong", { class: "seat-name" }, name), away && badge(t.common.inactive, "warn")]),
     phase.at !== "place" && el("p", { class: "score-value", "data-testid": `score-${id}` }, t.common.score(score)),

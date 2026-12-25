@@ -6,5 +6,9 @@
   "exports": {
     ".": "./src/index.ts",
     "./theme.css": "./src/theme.css"
+  },
+  "dependencies": {
+    "@fontsource-variable/grenze-gotisch": "^5.3.1",
+    "@fontsource/alegreya-sans": "^5.3.1"
   }
 }

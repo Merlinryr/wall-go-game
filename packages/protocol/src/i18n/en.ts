@@ -105,6 +105,46 @@ export const en: Messages = {
     playAgain: "Play Again",
     returnLobby: "Back to Lobby",
   },
+  rules: {
+    open: "Rules",
+    title: "How to play Wall Go",
+    close: "Close",
+    intro: "Trap more empty cells inside your walls than any rival on the 7×7 board.",
+    sections: [
+      {
+        heading: "Setup",
+        points: [
+          "2 players get 4 pieces each; 3 or 4 players get 2 pieces each.",
+          "Place pieces on empty cells in snake order (1 → N, then N → 1).",
+          "Player 1 takes the first turn after placement.",
+        ],
+      },
+      {
+        heading: "On your turn",
+        points: [
+          "Move one of your pieces 0, 1, or 2 orthogonal steps (straight or turning a corner).",
+          "You cannot cross walls, the board border, or occupied cells; staying put (0 steps) requires an open adjacent cell.",
+          "Then place one wall on a free inner side (N, E, S, W) of that piece. Walls block everyone.",
+        ],
+      },
+      {
+        heading: "Wall Break",
+        points: [
+          "When enabled (default for 3–4 players), each player gets 1 Wall Break for the whole game.",
+          "Before moving, destroy one inner wall touching one of your pieces, then move and build a wall as usual.",
+          "A break is legal only if you still have a legal move afterward.",
+        ],
+      },
+      {
+        heading: "Game end & scoring",
+        points: [
+          "A player with no legal action is skipped for that turn.",
+          "The game ends as soon as no region holds pieces from two players, or nobody can act.",
+          "Regions holding only your pieces score 1 point per cell. Ties go to the largest single region; full ties are shared.",
+        ],
+      },
+    ],
+  },
   events: {
     placed: (name, cell) => `${name} places a piece on ${cellLabel(cell)}.`,
     wallBroken: (name, wall) => `${name} breaks the wall ${wallLabel(wall)}.`,

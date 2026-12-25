@@ -457,3 +457,34 @@ test("production server works end-to-end on a subroute (/play)", LIMIT, async (t
   await phone.getByTestId("lobby-view").waitFor({ state: "detached" });
   assert.deepEqual(errors, []);
 });
+
+test("main screen rules modal opens, switches language and closes in lobby and game", LIMIT, async (t) => {
+  const { open, errors } = openPages(t);
+  const base = urlOf(await startProdServer(t, FAST_BEATS));
+  const { screen } = await openScreen(open, base);
+  const btn = screen.getByTestId("rules-btn");
+  const modal = screen.getByTestId("rules-modal");
+
+  assert.equal(await btn.innerText(), "Rules");
+  await btn.click();
+  await modal.waitFor({ state: "visible" });
+  assert.match(await modal.innerText(), /How to play Wall Go/);
+  assert.match(await modal.innerText(), /Wall Break/);
+  await screen.getByTestId("rules-close").click();
+  await modal.waitFor({ state: "hidden" });
+
+  await screen.getByTestId("lang-fr").click();
+  assert.equal(await btn.innerText(), "Règles");
+  await screen.getByTestId("add-bot-greedy").click();
+  await screen.getByTestId("add-bot-blocker").click();
+  await screen.getByTestId("start-btn").click();
+  await screen.getByTestId("player-0").waitFor();
+
+  await btn.click();
+  await modal.waitFor({ state: "visible" });
+  assert.match(await modal.innerText(), /Règles de Wall Go/);
+  assert.match(await modal.innerText(), /Brise-mur/);
+  await screen.getByTestId("rules-close").click();
+  await modal.waitFor({ state: "hidden" });
+  assert.deepEqual(errors, []);
+});

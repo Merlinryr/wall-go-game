@@ -102,6 +102,13 @@ export type Messages = {
     playAgain: string;
     returnLobby: string;
   };
+  rules: {
+    open: string;
+    title: string;
+    close: string;
+    intro: string;
+    sections: { heading: string; points: string[] }[];
+  };
   events: {
     placed: (name: string, cell: Cell) => string;
     wallBroken: (name: string, wall: Edge) => string;

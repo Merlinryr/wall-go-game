@@ -21,7 +21,7 @@
 .header-actions .btn {
   min-height: 36px;
   padding: 0.25rem 0.55rem;
-  font-size: 0.82rem;
+  font-size: 0.9rem;
 }
 
 .timer-bar {
@@ -33,8 +33,9 @@
 }
 
 .clock {
-  font-family: var(--mono);
+  margin-left: auto;
   color: var(--accent);
+  font-size: 1.15rem;
   font-weight: 700;
 }
 
@@ -84,13 +85,14 @@ input {
   min-height: 44px;
   padding: 0.55rem 0.7rem;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--surface-2);
+  border: 0;
+  background: var(--paper);
+  box-shadow: inset 0 2px 4px #0000004d;
+  color: var(--ink);
 }
 
 .code-input {
-  font-family: var(--mono);
-  font-size: 1.35rem;
+  font: 700 1.7rem/1 var(--font);
   letter-spacing: 0.2em;
   text-transform: uppercase;
 }
@@ -108,13 +110,12 @@ input {
   align-items: center;
   gap: 0.5rem;
   padding: 0.6rem 0.75rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--surface);
+  border-left: 6px solid var(--team);
+  background: color-mix(in srgb, var(--team) 14%, var(--surface));
 }
 
 .list-row.me {
-  border-color: var(--team, var(--accent));
+  background: color-mix(in srgb, var(--team) 30%, var(--surface));
 }
 
 .grow {
@@ -127,7 +128,7 @@ input {
 }
 
 .list-row.winner {
-  background: color-mix(in srgb, var(--team) 18%, var(--surface));
+  background: color-mix(in srgb, var(--team) 36%, var(--surface));
 }
 
 .rank-detail {
@@ -135,8 +136,8 @@ input {
 }
 
 .winner-line {
-  font-size: 1.1rem;
-  font-weight: 700;
+  color: var(--accent);
+  font: 600 1.6rem/1.1 var(--display);
   overflow-wrap: anywhere;
 }
 
@@ -159,15 +160,14 @@ input {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.1rem 0.35rem;
-  padding: 0.3rem 0.4rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
+  padding: 0.35rem 0.45rem;
+  border-top: 4px solid var(--team);
+  background: color-mix(in srgb, var(--team) 14%, var(--surface));
 }
 
 .strip-item[aria-current] {
-  border-color: var(--team);
-  box-shadow: inset 0 0 0 1px var(--team);
+  background: color-mix(in srgb, var(--team) 38%, var(--surface));
+  box-shadow: 0 0 0 2px var(--team);
 }
 
 .strip-item .break-icon {
@@ -177,10 +177,9 @@ input {
 .strip-name {
   width: 100%;
   overflow: hidden;
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--muted);
 }
 
 .strip-item.me .strip-name {
@@ -198,7 +197,7 @@ input {
 .turn-title h1 {
   min-width: 0;
   overflow-wrap: anywhere;
-  font-size: 1.25rem;
+  font-size: 1.75rem;
   color: var(--team);
 }
 
@@ -220,16 +219,16 @@ input {
 }
 
 .cell[data-action="place"] {
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface-2));
+  background: var(--stone-lit);
 }
 
 .cell[data-action="pick"] .piece {
-  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--text);
+  box-shadow: 0 0 0 2px #2b1d08, 0 0 0 4px #fff;
 }
 
 .cell[data-action="go"] {
-  background: color-mix(in srgb, var(--good) 40%, var(--surface));
-  box-shadow: inset 0 0 0 2px var(--good);
+  background: color-mix(in srgb, var(--good) 55%, var(--stone-lit));
+  box-shadow: inset 0 0 0 3px #2f6b1c;
 }
 
 .cell[data-action="go"]:not(:has(.piece))::after {
@@ -237,12 +236,12 @@ input {
   width: 28%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--good);
+  background: #2f6b1c;
 }
 
 :is(.cell, .side):focus-visible {
   z-index: 3;
-  outline: 3px solid var(--text);
+  outline: 3px solid #1b3fae;
   outline-offset: 1px;
 }
 
@@ -251,6 +250,7 @@ input {
   --thick: 26px;
   z-index: 2;
   background: none;
+  box-shadow: none;
 }
 
 .side::before {
@@ -319,8 +319,10 @@ input {
   height: 1.6rem;
   border-radius: 50%;
   background: var(--team);
-  color: var(--accent-ink);
-  font: 800 0.8rem/1 var(--mono);
+  color: #17120b;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .draft li:not([style]) {
@@ -349,10 +351,10 @@ input {
   gap: 0.5rem;
   max-width: 100%;
   padding: 0.5rem 0.9rem;
-  border: 1px solid var(--team);
-  border-radius: 999px;
-  background: var(--surface);
-  font-size: 0.9rem;
-  font-weight: 600;
+  border-radius: 3px;
+  background: var(--paper);
+  box-shadow: var(--lift);
+  color: var(--ink);
+  font-weight: 700;
   overflow-wrap: anywhere;
 }

@@ -12,6 +12,7 @@ import { soundToggle } from "./components/molecules/soundToggle.ts";
 import { beatBanner } from "./components/organisms/beatBanner.ts";
 import { commandBar, gameBoard } from "./components/organisms/gameBoard.ts";
 import { lobbyBoard } from "./components/organisms/lobbyBoard.ts";
+import { rulesModal } from "./components/organisms/rulesModal.ts";
 import { textLog } from "./components/organisms/textLog.ts";
 import { diffViews } from "./utils/boardDiff.ts";
 import { formatCountdown } from "./utils/format.ts";
@@ -62,17 +63,18 @@ export function startScreen({ board, storageKey, storage = "local", broadcast = 
   const clock = countdown();
   const toggle = langToggle(setLang);
   const sound = soundToggle();
+  const rules = rulesModal();
   const setup = rulesConfig((message) => link.send(message));
   const crest = el("span", { class: "crest" });
-  const headline = el("div", { class: "headline" });
+  const headline = el("div", { class: "headline cloth" });
   const topBar = el("div", { class: "topbar screen-bar" }, [
     crest,
     broadcast && headline,
-    el("div", { class: "row" }, [toggle.node, sound.node]),
+    el("div", { class: "row" }, [toggle.node, sound.node, rules.openBtn]),
   ]);
 
   board.dataset.mode = "lobby";
-  board.replaceChildren(topBar, notice, banner.node, el("div", { class: "deck" }, [page, log.node]));
+  board.replaceChildren(topBar, notice, banner.node, el("div", { class: "deck" }, [page, log.node]), rules.dialog);
   syncLabels();
 
   function syncLabels() {
@@ -80,6 +82,7 @@ export function startScreen({ board, storageKey, storage = "local", broadcast = 
     crest.textContent = t.screenTitle;
     toggle.update(lang, t);
     sound.update(t);
+    rules.update(lang, t);
     log.updateLabels(t);
     if (lastError) notice.textContent = formatError(lang, lastError.code, lastError.params, lastError.reason);
     else if (lastStatus === "connecting") notice.textContent = t.link.connecting;

@@ -1,20 +1,35 @@
+@import "@fontsource-variable/grenze-gotisch";
+@import "@fontsource/alegreya-sans/400.css";
+@import "@fontsource/alegreya-sans/700.css";
+
 :root {
   color-scheme: dark;
-  --bg: #0c1118;
-  --surface: #151c26;
-  --surface-2: #1e2836;
-  --border: #2e3b4e;
-  --text: #eef2f7;
-  --muted: #9aa7b8;
-  --accent: #38bdf8;
-  --accent-ink: #07131d;
-  --good: #4ade80;
-  --warn: #fbbf24;
-  --bad: #f87171;
-  --radius: 12px;
-  --radius-sm: 8px;
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Royal cloth, gold trim, court stone and parchment: the materials of the 3D castle. */
+  --bg: #111c3a;
+  --surface: #1a2b58;
+  --surface-2: #263b74;
+  --border: #4a5f9c;
+  --text: #faf4e4;
+  --muted: #bcc7e4;
+  --accent: #f0bd58;
+  --accent-ink: #2b1d08;
+  --good: #8edc6e;
+  --warn: #ffcf5c;
+  --bad: #ff9a85;
+  --stone: #cfc4ad;
+  --stone-lit: #e9e0cd;
+  --stone-dark: #8d8371;
+  --ink: #33271a;
+  --moss: #56702c;
+  --paper: #f1e4c4;
+  --paper-ink: #6d5838;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --font: "Alegreya Sans", system-ui, sans-serif;
+  --display: "Grenze Gotisch Variable", "Alegreya Sans", serif;
+  --mono: var(--font);
+  --weave: repeating-linear-gradient(0deg, #ffffff09 0 1px, #0000 1px 3px), repeating-linear-gradient(90deg, #0000000f 0 1px, #0000 1px 3px);
+  --lift: 0 2px 3px #0a102566, 0 10px 24px #0a102540;
 }
 
 *, *::before, *::after {
@@ -28,12 +43,34 @@ html, body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font);
-  line-height: 1.45;
+  font-size: 1.0625rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  line-height: 1.4;
   overflow-x: hidden;
 }
 
 h1, h2, h3, p {
   margin: 0;
+}
+
+h1, h2, h3 {
+  font-family: var(--display);
+  font-weight: 600;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: 2.1rem;
+}
+
+h2 {
+  font-size: 1.6rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 
 button, input, select {
@@ -42,83 +79,91 @@ button, input, select {
 }
 
 .panel {
-  background: var(--surface);
-  border: 1px solid var(--border);
+  background: var(--weave), var(--surface);
+  border: 2px solid var(--accent);
   border-radius: var(--radius);
-  padding: 1rem;
+  box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent), var(--lift);
+  padding: 1.1rem;
 }
 
 .btn {
+  --face: var(--stone);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
   min-height: 44px;
-  padding: 0.55rem 0.95rem;
+  padding: 0.5rem 0.95rem;
+  border: 0;
   border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--surface-2);
-  color: var(--text);
+  /* A chiseled block: lit top edge, shaded foot. */
+  background: linear-gradient(#ffffff2e, #0000 45%), var(--face);
+  box-shadow: inset 0 2px 0 #ffffff80, inset 0 -4px 0 #0000002e, 0 2px 4px #0a102559;
+  color: var(--ink);
   cursor: pointer;
-  font-weight: 600;
-  transition: background 120ms ease, border-color 120ms ease, opacity 120ms ease;
+  font-weight: 700;
+  transition: filter 120ms ease, translate 120ms ease;
 }
 
 .btn:hover:not(:disabled) {
-  border-color: var(--accent);
+  filter: brightness(1.08);
+}
+
+.btn:active:not(:disabled) {
+  translate: 0 2px;
+  box-shadow: inset 0 2px 3px #00000040;
 }
 
 .btn:disabled {
-  opacity: 0.45;
+  opacity: 0.5;
   cursor: not-allowed;
 }
 
 .btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
+  --face: var(--accent);
+  min-height: 52px;
   color: var(--accent-ink);
+  font: 600 1.5rem/1 var(--display);
 }
 
 .btn-danger {
-  border-color: color-mix(in srgb, var(--bad) 55%, var(--border));
-  color: var(--bad);
+  --face: #e58a74;
 }
 
 .btn-ghost {
   background: transparent;
-  border-color: transparent;
+  box-shadow: none;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 .btn[aria-pressed="true"] {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
+  --face: var(--accent);
+  box-shadow: inset 0 3px 4px #0000004d, inset 0 -1px 0 #ffffff66;
 }
 
 .badge {
   display: inline-flex;
   align-items: center;
-  padding: 0.15rem 0.5rem;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 600;
-  border: 1px solid var(--border);
-  background: var(--surface-2);
+  padding: 0.1rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  border: 1px solid currentColor;
   color: var(--muted);
   white-space: nowrap;
 }
 
 .badge-good {
-  border-color: color-mix(in srgb, var(--good) 50%, var(--border));
   color: var(--good);
 }
 
 .badge-warn {
-  border-color: color-mix(in srgb, var(--warn) 50%, var(--border));
   color: var(--warn);
 }
 
 .badge-bad {
-  border-color: color-mix(in srgb, var(--bad) 50%, var(--border));
   color: var(--bad);
 }
 
@@ -135,7 +180,7 @@ button, input, select {
 
 .hint {
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.98rem;
 }
 
 .topbar {
@@ -145,11 +190,37 @@ button, input, select {
   justify-content: space-between;
   gap: 0.5rem;
   padding: 0.6rem 0.9rem;
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  border-bottom: 1px solid var(--border);
+  background: var(--weave), var(--surface);
+  border-bottom: 3px solid var(--accent);
 }
 
-/* 2D board: shared by the phone controller and the screen fallback. */
+/* Pointed cloth with a trim. The children stay above both layers. */
+.cloth {
+  --trim: var(--accent);
+  --dye: var(--surface);
+  --point: 16px;
+  position: relative;
+  isolation: isolate;
+  padding-bottom: calc(var(--point) + 0.7rem);
+  filter: drop-shadow(0 4px 5px #0a102566);
+}
+
+.cloth::before, .cloth::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: var(--trim);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--point)), 50% 100%, 0 calc(100% - var(--point)));
+}
+
+.cloth::after {
+  inset: 0 4px 5px;
+  z-index: -1;
+  background: var(--weave), linear-gradient(100deg, #0002, #fff1 30%, #0001 55%, #fff1 80%, #0002), var(--dye);
+}
+
+/* The castle court from above. 2D board: shared by the phone controller and the screen fallback. */
 .grid-board {
   position: relative;
   display: grid;
@@ -157,9 +228,10 @@ button, input, select {
   grid-template-rows: repeat(7, minmax(0, 1fr));
   width: 100%;
   aspect-ratio: 1;
-  background: #080c12;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  margin-block: 7px;
+  background: var(--moss);
+  border-radius: 4px;
+  box-shadow: 0 0 0 5px var(--stone-dark), 0 0 0 7px var(--stone), var(--lift);
 }
 
 .cell {
@@ -170,12 +242,18 @@ button, input, select {
   margin: 3px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
-  background: var(--surface-2);
+  border-radius: 4px;
+  background: var(--stone);
+  box-shadow: inset 0 1px 0 #ffffff80, inset 0 -2px 0 #0000002b;
+  color: var(--ink);
+}
+
+.cell:nth-child(even) {
+  background: color-mix(in srgb, var(--stone) 88%, var(--stone-dark));
 }
 
 .cell.owned {
-  background: color-mix(in srgb, var(--team) 32%, var(--surface));
+  background: color-mix(in srgb, var(--team) 55%, var(--stone-lit));
 }
 
 .piece, .mark {
@@ -183,38 +261,41 @@ button, input, select {
   place-items: center;
   border-radius: 50%;
   background: var(--team);
-  color: var(--accent-ink);
-  font-family: var(--mono);
-  font-weight: 800;
+  color: #17120b;
+  font-weight: 700;
   line-height: 1;
 }
 
 .piece {
-  width: 66%;
+  width: 72%;
   aspect-ratio: 1;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.55);
+  /* A tower roof seen from above. */
+  background: radial-gradient(circle, var(--team) 34%, #0000 36%), repeating-conic-gradient(from 22.5deg, color-mix(in srgb, var(--team), #fff 22%) 0 45deg, color-mix(in srgb, var(--team), #000 22%) 0 90deg);
+  box-shadow: 0 0 0 1.5px #2b1d08, 0 3px 5px #0000008c;
 }
 
 .piece.active {
-  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--team);
+  box-shadow: 0 0 0 2px #2b1d08, 0 0 0 5px #fff, 0 3px 8px #000;
 }
 
 .mark {
   flex-shrink: 0;
-  width: 1.3rem;
-  height: 1.3rem;
-  font-size: 0.8rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid #17120b;
+  font-size: 0.95rem;
 }
 
 /* `--r` and `--c` come from the canonical edge: h is below its cell, v is right of its cell. */
 .edge {
   --size: calc(100% / 7);
-  --thick: 7px;
+  --thick: 9px;
   position: absolute;
   padding: 0;
   border: 0;
-  border-radius: 3px;
+  border-radius: 2px;
   background: var(--team);
+  box-shadow: 0 0 0 1.5px #2b1d08;
 }
 
 .edge[data-axis="h"] {
@@ -229,6 +310,16 @@ button, input, select {
   top: calc(var(--r) * var(--size) + 1px);
   width: var(--thick);
   height: calc(var(--size) - 2px);
+}
+
+/* Merlons */
+.edge.wall {
+  --along: 90deg;
+  background: repeating-linear-gradient(var(--along), color-mix(in srgb, var(--team), #fff 25%) 0 5px, color-mix(in srgb, var(--team), #000 25%) 5px 9px);
+}
+
+.edge.wall[data-axis="v"] {
+  --along: 0deg;
 }
 
 .break-icon {

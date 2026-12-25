@@ -23,6 +23,14 @@ test("events and phase errors read well in EN and FR", () => {
   assert.equal(formatError("en", "wrongPhase", { phase: "wall" }), "You cannot do this in the Wall phase.");
   assert.equal(formatError("fr", "wrongPhase"), "Action impossible maintenant.");
   assert.equal(en.screen.addBot("greedy"), "+ Bot (Greedy)");
+  assert.equal(en.rules.sections.length, fr.rules.sections.length);
+  for (const catalog of [en, fr]) {
+    assert.ok(catalog.rules.open && catalog.rules.title && catalog.rules.close && catalog.rules.intro);
+    for (const section of catalog.rules.sections) {
+      assert.ok(section.heading && section.points.length > 0);
+      for (const point of section.points) assert.ok(point.length > 0);
+    }
+  }
 });
 
 test("detectLang respects priority: saved > ?lang= > navigator language", () => {
