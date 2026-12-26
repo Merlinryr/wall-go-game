@@ -9,6 +9,7 @@ import { scoreCard } from "../molecules/scoreCard.ts";
 export const commandBar = (t: Messages, view: GameView, clock: Node, pauseBtn: Node | false) =>
   el("div", { class: "row command-bar" }, [
     el("strong", { "data-testid": "phase" }, phaseLabel(t, view)),
+    view.config.mode !== "classic" && el("span", { class: "muted", "data-testid": "mode" }, t.modes[view.config.mode].name),
     view.phase.at !== "over" && el("span", { class: "turn-name", style: `--team:${playerColor(view.phase.turn)}`, "data-testid": "turn" },
       t.common.turnOf(playerName(view.players, view.phase.turn))),
     clock,

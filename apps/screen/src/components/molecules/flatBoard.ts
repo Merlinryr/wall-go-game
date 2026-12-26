@@ -10,14 +10,14 @@ const has = (list: object[], item: object) => list.some((entry) => JSON.stringif
 export function flatBoard(t: Messages, view: GameView, { placed, moved, walled, broken }: BoardDelta) {
   const { phase, pieces, walls, players } = view;
   const isActive = ({ id, owner }: Piece) =>
-    phase.at === "over" ? phase.winners.includes(owner) : phase.at === "wall" ? id === phase.piece : owner === phase.turn;
+    phase.at === "over" ? phase.winners.includes(owner) : phase.at === "wall" || phase.at === "rune" ? id === phase.piece : owner === phase.turn;
   const edge = (name: string, { axis, r, c }: Edge, owner: PlayerId) =>
     el("span", { class: `edge ${name}`, "data-axis": axis, style: `--r:${r};--c:${c};--team:${playerColor(owner)}` });
   const mover = phase.at === "wall" ? pieces[phase.piece] : undefined;
 
   return el("div", { class: "grid-board flat-board", role: "group", "aria-label": t.common.board, "data-testid": "fallback-board" }, [
-    ...boardCells(view).map(({ r, c, piece, owner }) =>
-      el("div", { class: owner === undefined ? "cell" : "cell owned", style: owner !== undefined && `--team:${playerColor(owner)}`, "data-testid": `flat-${r}-${c}` }, [
+    ...boardCells(view).map(({ r, c, piece, owner, mark }) =>
+      el("div", { class: ["cell", owner !== undefined && "owned", mark].filter(Boolean).join(" "), style: owner !== undefined && `--team:${playerColor(owner)}`, "data-testid": `flat-${r}-${c}` }, [
         el("span", { class: "cell-label" }, cellLabel({ r, c })),
         piece && el("span", {
           class: `piece${isActive(piece) ? " active" : ""}${has([...placed, ...moved], piece) ? " fresh" : ""}`,

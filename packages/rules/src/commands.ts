@@ -1,5 +1,5 @@
 import { configValid } from "./engine.ts";
-import { DEFAULT_CONFIG, DIRS, type Cell, type Command, type Dir, type GameConfig, type WallBreakMode } from "./types.ts";
+import { BLAST_LINES, DEFAULT_CONFIG, DIRS, type Cell, type Command, type Dir, type GameConfig, type GameMode, type WallBreakMode } from "./types.ts";
 
 const COLUMNS = "ABCDEFG";
 
@@ -23,12 +23,13 @@ function parseDir(text = ""): Dir {
 
 /** Parses the first line of a scenario. */
 export function parseNewGame(line = ""): { count: number; seed: number; config: GameConfig } {
-  const [, count, seed, turn, wallBreak] = /^new (\d) (-?\d+)(?: turn=(\d+))?(?: break=(\w+))?$/.exec(line) ?? [];
+  const [, count, seed, turn, wallBreak, mode] = /^new (\d) (-?\d+)(?: turn=(\d+))?(?: break=(\w+))?(?: mode=(\w+))?$/.exec(line) ?? [];
   const config: GameConfig = {
     turnSeconds: turn ? Number(turn) : DEFAULT_CONFIG.turnSeconds,
     wallBreak: (wallBreak as WallBreakMode | undefined) ?? DEFAULT_CONFIG.wallBreak,
+    mode: (mode as GameMode | undefined) ?? DEFAULT_CONFIG.mode,
   };
-  if (!count || !configValid(config)) throw new Error("A scenario must start with: new <players> <seed> [turn=<n>] [break=<off|auto|on>]");
+  if (!count || !configValid(config)) throw new Error("A scenario must start with: new <players> <seed> [turn=<n>] [break=<off|auto|on>] [mode=<classic|runes|powers|collapse>]");
   return { count: Number(count), seed: Number(seed), config };
 }
 
@@ -40,6 +41,13 @@ export function parseRuleCommand(verb: string, args: string[]): Command {
     case "break": return { type: "breakWall", piece: parsePiece(args[0]), dir: parseDir(args[1]) };
     case "wall": return { type: "wall", dir: parseDir(args[0]) };
     case "undo": return { type: "undo" };
+    case "push": return { type: "push", piece: parsePiece(args[0]), dir: parseDir(args[1]) };
+    case "blast": {
+      const line = BLAST_LINES.find((entry) => entry === args[0]?.toLowerCase());
+      if (!line) throw new Error(`Write: blast row or blast col, not "${args[0] ?? ""}"`);
+      return { type: "blast", line };
+    }
+    case "swap": return { type: "swap", target: parsePiece(args[0]) };
     default: throw new Error(`Unknown command "${verb}"`);
   }
 }

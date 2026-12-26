@@ -18,6 +18,7 @@ import { joinView } from "./components/organisms/joinView.ts";
 import { lobbyView } from "./components/organisms/lobbyView.ts";
 import { moveView } from "./components/organisms/moveView.ts";
 import { placeView } from "./components/organisms/placeView.ts";
+import { runeView } from "./components/organisms/runeView.ts";
 import { wallView } from "./components/organisms/wallView.ts";
 import type { Context, Draft } from "./context.ts";
 import { patch } from "./utils/patch.ts";
@@ -175,6 +176,7 @@ function gamePage(view: PlayerView): HTMLElement {
     case "place": return placeView(context, view.phase);
     case "move": return moveView(context, view.phase);
     case "wall": return wallView(context, view.phase);
+    case "rune": return runeView(context, view.phase);
     case "over": return gameOverView(context, view.phase);
   }
 }

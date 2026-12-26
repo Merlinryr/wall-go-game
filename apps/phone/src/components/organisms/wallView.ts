@@ -5,12 +5,12 @@ import { el } from "../atoms/el.ts";
 import { gridBoard } from "../molecules/gridBoard.ts";
 import { turnShell } from "../molecules/turnShell.ts";
 
-export function wallView(context: Context, { turn, piece, origin }: Extract<Phase, { at: "wall" }>): HTMLElement {
+export function wallView(context: Context, { turn, piece, origin, more }: Extract<Phase, { at: "wall" }>): HTMLElement {
   const { t, view, send } = context;
   const mine = turn === view.me.id;
   const label = (dir: Dir) => `${t.phone.wall.heading}: ${t.dirs[dir]}`;
   const tap = (dir: Dir) => send({ type: "wall", dir });
-  return turnShell(context, "wall-view", turn, t.phone.wall,
+  return turnShell(context, "wall-view", turn, more ? { heading: t.phone.wall.heading, hint: t.phone.wall.second } : t.phone.wall,
     gridBoard(context, {
       selected: piece,
       sides: mine ? { kind: "wall", at: view.pieces[piece]!, dirs: view.legalWalls, label, tap } : undefined,

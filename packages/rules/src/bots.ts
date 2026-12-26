@@ -1,8 +1,9 @@
-import { cellIndex, CELLS, legalWallsAt, LINKS, pieceAt, wallFromEdge, wallKey, withoutWall } from "./board.ts";
+import { cellIndex, CELLS, legalWallsAt, LINKS, pieceAt, sameCell, wallFromEdge, wallKey, withoutWall } from "./board.ts";
 import { apply, newGame } from "./engine.ts";
+import { blast } from "./modes.ts";
 import { createRng, type Rng } from "./random.ts";
 import {
-  DEFAULT_CONFIG, DIRS,
+  BLAST_LINES, DEFAULT_CONFIG, DIRS,
   type Board, type BotKind, type Cell, type Command, type Dir, type GameConfig, type PlayerId, type PlayerView, type State,
 } from "./types.ts";
 import { viewFor } from "./view.ts";
@@ -14,6 +15,9 @@ export type GameStats = {
   walls: number;
   breaks: number;
   skips: number;
+  runes: number;
+  powers: number;
+  holes: number;
   /** Best score minus worst score. */
   spread: number;
 };
@@ -22,6 +26,8 @@ const RANDOM_BREAK_CHANCE = 0.1;
 /** Value that a Wall Break must add before a bot uses it. */
 const BREAK_GAIN = 4;
 const SIDE_BONUS = 1;
+/** Effects are secret, so a bot only likes to try a rune. */
+const RUNE_BONUS = 2;
 const FREE = -1;
 const CONTESTED = -2;
 
@@ -30,6 +36,7 @@ function reachAreas(board: Board, playerCount: number): number[] {
   const walled = new Uint8Array(2 * CELLS.length);
   for (const wall of board.walls) walled[wallKey(wall)] = 1;
   const owner = new Int8Array(CELLS.length).fill(FREE);
+  for (const hole of board.holes ?? []) owner[cellIndex(hole)] = CONTESTED;
   const distance = new Int8Array(CELLS.length);
   const queue = board.pieces.map((piece) => {
     owner[cellIndex(piece)] = piece.owner;
@@ -74,10 +81,10 @@ function pick<T>(options: T[], value: (option: T) => number, rng: Rng): T | unde
 }
 
 const withPiece = (board: Board, id: number, owner: PlayerId, { r, c }: Cell): Board =>
-  ({ walls: board.walls, pieces: [...board.pieces.filter((piece) => piece.id !== id), { id, owner, r, c }] });
+  ({ walls: board.walls, holes: board.holes, pieces: [...board.pieces.filter((piece) => piece.id !== id), { id, owner, r, c }] });
 
 const withWall = (board: Board, owner: PlayerId, cell: Cell, dir: Dir): Board =>
-  ({ pieces: board.pieces, walls: [...board.walls, { ...wallFromEdge(cell, dir)!, owner }] });
+  ({ pieces: board.pieces, holes: board.holes, walls: [...board.walls, { ...wallFromEdge(cell, dir)!, owner }] });
 
 /** Reads only `PlayerView`, so bots know what a player knows. */
 export function chooseBotCommand(view: PlayerView, rng: Rng, kind: BotKind = "random"): Command | null {
@@ -87,7 +94,7 @@ export function chooseBotCommand(view: PlayerView, rng: Rng, kind: BotKind = "ra
 
   switch (phase.at) {
     case "place": {
-      const free = CELLS.filter((cell) => !pieceAt(view, cell));
+      const free = CELLS.filter((cell) => !pieceAt(view, cell) && !view.runes.some((rune) => sameCell(rune, cell)));
       const cell = pick(free, (to) => value(withPiece(view, view.pieces.length, me, to)), rng)!;
       return { type: "place", ...cell };
     }
@@ -97,14 +104,37 @@ export function chooseBotCommand(view: PlayerView, rng: Rng, kind: BotKind = "ra
         const useful = kind === "random"
           ? rng() < RANDOM_BREAK_CHANCE
           : value(withoutWall<Board>(view, broken.wall)) - value(view) >= BREAK_GAIN;
-        if (useful || !view.legalMoves.length) return { type: "breakWall", piece: broken.piece, dir: broken.dir };
+        if (useful || !view.legalMoves.length && !view.legalPowers.length) return { type: "breakWall", piece: broken.piece, dir: broken.dir };
       }
-      const moves = view.legalMoves.flatMap(({ piece, to }) => to.map((cell) => ({ piece, to: cell })));
-      const move = pick(moves, ({ piece, to }) => {
+      const after = ({ piece, to }: { piece: number; to: Cell }) => {
         const moved = withPiece(view, piece, me, to);
-        return Math.max(...legalWallsAt(moved, to).map((dir) => value(withWall(moved, me, to, dir))));
-      }, rng)!;
-      return { type: "move", ...move };
+        const rune = kind !== "random" && view.runes.some((entry) => sameCell(entry, to)) ? RUNE_BONUS : 0;
+        const walls = legalWallsAt(moved, to).map((dir) => value(withWall(moved, me, to, dir)));
+        return rune + (walls.length ? Math.max(...walls) : value(moved));
+      };
+      const flat = (list: PlayerView["legalMoves"]) => list.flatMap(({ piece, to }) => to.map((cell) => ({ piece, to: cell })));
+      const move = pick(flat(view.legalMoves), after, rng);
+      const worth = (gain: () => number) => (kind === "random" ? rng() < RANDOM_BREAK_CHANCE : gain() >= BREAK_GAIN);
+      const special = pick(flat(view.legalPowers), after, rng);
+      if (special && (!move || worth(() => after(special) - after(move)))) return { type: "move", ...special };
+      const pushed = ({ target, to }: PlayerView["legalPushes"][number]) => value(withPiece(view, target, view.pieces[target]!.owner, to));
+      const push = pick(view.legalPushes, pushed, rng);
+      if (push && (!move || worth(() => pushed(push) - value(view)))) return { type: "push", piece: push.piece, dir: push.dir };
+      return { type: "move", ...move! };
+    }
+    case "rune": {
+      const at = view.pieces[phase.piece]!;
+      if (phase.effect === "blast") {
+        const line = pick([...BLAST_LINES], (entry) => {
+          const copy = { ...view };
+          blast(copy, at, entry);
+          return value(copy);
+        }, rng)!;
+        return { type: "blast", line };
+      }
+      const others = view.pieces.filter(({ id }) => id !== phase.piece);
+      const target = pick(others, (other) => value(withPiece(withPiece(view, at.id, me, other), other.id, other.owner, at)), rng)!;
+      return { type: "swap", target: target.id };
     }
     case "wall": {
       const cell = view.pieces[phase.piece]!;
@@ -115,7 +145,7 @@ export function chooseBotCommand(view: PlayerView, rng: Rng, kind: BotKind = "ra
 
 /** Plays for an absent player. Uses a Wall Break only when it is the only legal action. */
 export const chooseIdleCommand = (view: PlayerView, rng: Rng): Command | null =>
-  chooseBotCommand(view.legalMoves.length ? { ...view, legalBreaks: [] } : view, rng, "random");
+  chooseBotCommand(view.legalMoves.length ? { ...view, legalBreaks: [], legalPowers: [], legalPushes: [] } : view, rng, "random");
 
 export function playBotGame(
   names: string[],
@@ -127,6 +157,8 @@ export function playBotGame(
   let state = newGame(names, seed, config);
   let breaks = 0;
   let skips = 0;
+  let runes = 0;
+  let powers = 0;
 
   while (state.phase.at !== "over") {
     const { turn } = state.phase;
@@ -136,6 +168,8 @@ export function playBotGame(
     for (const { type } of step.events) {
       if (type === "wallBroken") breaks += 1;
       if (type === "skipped") skips += 1;
+      if (type === "rune") runes += 1;
+      if (type === "power") powers += 1;
     }
   }
 
@@ -149,6 +183,9 @@ export function playBotGame(
       walls: state.walls.length,
       breaks,
       skips,
+      runes,
+      powers,
+      holes: state.holes.length,
       spread: Math.max(...scores) - Math.min(...scores),
     },
   };

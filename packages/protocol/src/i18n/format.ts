@@ -23,6 +23,10 @@ export function formatEvent(t: Messages, lang: Lang, event: GameEvent, players: 
     case "wallBroken": return t.events.wallBroken(name, event.wall);
     case "moved": return t.events.moved(name, event.path);
     case "walled": return t.events.walled(name, event.wall);
+    case "rune": return t.events.rune(name, event.cell, event.effect);
+    case "power": return t.events.power(name, event.power);
+    case "collapsed": return t.events.collapsed(event.cell);
+    case "faded": return t.events.faded;
     case "skipped": return t.events.skipped(name);
   }
 }

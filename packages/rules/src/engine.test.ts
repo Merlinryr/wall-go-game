@@ -47,12 +47,12 @@ const scoresOf = (state: State) => computeScores(computeTerritories(state), stat
 
 test("configValid accepts legal configs and rejects invalid ones", () => {
   assert.equal(configValid(DEFAULT_CONFIG), true);
-  assert.equal(configValid({ turnSeconds: 180, wallBreak: "on" }), true);
-  for (const turnSeconds of [-1, 181, 1.5, NaN]) assert.equal(configValid({ turnSeconds, wallBreak: "off" }), false);
-  assert.equal(configValid({ turnSeconds: 0, wallBreak: "maybe" as "on" }), false);
+  assert.equal(configValid({ turnSeconds: 180, wallBreak: "on", mode: "runes" }), true);
+  for (const turnSeconds of [-1, 181, 1.5, NaN]) assert.equal(configValid({ turnSeconds, wallBreak: "off", mode: "classic" }), false);
+  assert.equal(configValid({ turnSeconds: 0, wallBreak: "maybe" as "on", mode: "classic" }), false);
   assert.throws(() => newGame(["Ana"], 1), /2 to 4/);
   assert.throws(() => newGame([...NAMES, "Eve"], 1), /2 to 4/);
-  assert.throws(() => newGame(NAMES, 1, { turnSeconds: -1, wallBreak: "off" }), /config/);
+  assert.throws(() => newGame(NAMES, 1, { turnSeconds: -1, wallBreak: "off", mode: "classic" }), /config/);
 });
 
 test("setup gives pieces, snake order and Wall Breaks for each player count", () => {
@@ -62,7 +62,7 @@ test("setup gives pieces, snake order and Wall Breaks for each player count", ()
   assert.deepEqual(snakeDraftOrder(4), [0, 1, 2, 3, 3, 2, 1, 0]);
   const breaks = { off: [0, 0, 0], auto: [0, 1, 1], on: [1, 1, 1] } as const;
   for (const [wallBreak, expected] of Object.entries(breaks)) {
-    const config = { turnSeconds: 0, wallBreak: wallBreak as keyof typeof breaks };
+    const config = { turnSeconds: 0, wallBreak: wallBreak as keyof typeof breaks, mode: "classic" as const };
     assert.deepEqual([2, 3, 4].map((count) => newGame(NAMES.slice(0, count), 1, config).players[0]!.wallBreaks), expected);
   }
 });
@@ -299,7 +299,7 @@ test("expire plays a legal default in every phase and never breaks a wall", () =
   assert.equal(pass.state.seq, onlyBreak.seq + 1);
 
   for (const count of [2, 3, 4]) {
-    let game = newGame(NAMES.slice(0, count), 1, { turnSeconds: 0, wallBreak: "on" });
+    let game = newGame(NAMES.slice(0, count), 1, { turnSeconds: 0, wallBreak: "on", mode: "classic" as const });
     for (let steps = 0; game.phase.at !== "over"; steps++) {
       assert.ok(steps < 100);
       game = expire(game).state;
@@ -353,11 +353,11 @@ test("bots of every kind finish legal games, and the same seed gives the same ga
       for (const wallBreak of ["off", "on"] as const) {
         for (let seed = 0; seed < 5; seed++) {
           const kinds = names.map(() => kind);
-          const { state, stats } = playBotGame(names, seed, kinds, { turnSeconds: 0, wallBreak });
+          const { state, stats } = playBotGame(names, seed, kinds, { turnSeconds: 0, wallBreak, mode: "classic" as const });
           assert.equal(state.phase.at, "over");
           assert.ok(stats.turns <= 84 + stats.breaks && stats.breaks <= (wallBreak === "on" ? count : 0));
           assert.equal(stats.walls, stats.turns - stats.breaks);
-          if (seed === 0) assert.deepEqual(playBotGame(names, seed, kinds, { turnSeconds: 0, wallBreak }).state, state);
+          if (seed === 0) assert.deepEqual(playBotGame(names, seed, kinds, { turnSeconds: 0, wallBreak, mode: "classic" as const }).state, state);
         }
       }
     }

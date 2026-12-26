@@ -51,10 +51,21 @@ const BEAT_OF: Record<GameEvent["type"], BeatKey> = {
   moved: "moved",
   walled: "walled",
   skipped: "skipped",
+  rune: "rune",
+  power: "power",
+  collapsed: "collapsed",
+  faded: "faded",
   over: "over",
 };
 
-const splitBeats = (events: GameEvent[]): Beat[] => events.map((event) => ({ key: BEAT_OF[event.type], events: [event] }));
+/** Walls and pieces that change together (Blast, Pivot, Swap) share one beat. */
+const TOGETHER = new Set<GameEvent["type"]>(["wallBroken", "walled", "moved"]);
+const splitBeats = (events: GameEvent[]): Beat[] => events.reduce<Beat[]>((beats, event) => {
+  const last = beats.at(-1);
+  if (last && TOGETHER.has(event.type) && last.key === BEAT_OF[event.type]) last.events.push(event);
+  else beats.push({ key: BEAT_OF[event.type], events: [event] });
+  return beats;
+}, []);
 
 const newToken = () => randomBytes(16).toString("hex");
 const randomSeed = () => randomInt(2 ** 31);

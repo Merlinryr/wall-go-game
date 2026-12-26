@@ -6,9 +6,9 @@ import { el } from "../atoms/el.ts";
 type Tap = () => void;
 type Props = {
   /** The action for a tap on this cell. Cells without one are disabled. */
-  onCell?: (cell: Cell, piece: Piece | undefined) => { tap: Tap; kind: "place" | "pick" | "go" } | undefined;
+  onCell?: (cell: Cell, piece: Piece | undefined) => { tap: Tap; kind: "place" | "pick" | "go" | "power" } | undefined;
   /** Tappable sides around one cell. `kind` is also the test id prefix. */
-  sides?: { kind: "wall" | "break"; at: Cell; dirs: Dir[]; label: (dir: Dir) => string; tap: (dir: Dir) => void };
+  sides?: { kind: "wall" | "break" | "push"; at: Cell; dirs: Dir[]; label: (dir: Dir) => string; tap: (dir: Dir) => void };
   selected?: number;
 };
 
@@ -17,12 +17,12 @@ const place = ({ axis, r, c }: Edge) => ({ "data-axis": axis, style: `--r:${r};-
 /** Read-only without `onCell` and `sides`. */
 export function gridBoard({ t, view }: Pick<Context, "t" | "view">, { onCell, sides, selected }: Props = {}): HTMLElement {
   return el("div", { class: "grid-board", role: "group", "aria-label": t.common.board, "data-testid": "grid-board" },
-    ...boardCells(view).map(({ r, c, piece, owner }) => {
+    ...boardCells(view).map(({ r, c, piece, owner, mark }) => {
       const action = onCell?.({ r, c }, piece);
       const name = piece && view.players[piece.owner]?.name;
       return el("button", {
         type: "button",
-        class: owner === undefined ? "cell" : "cell owned",
+        class: ["cell", owner !== undefined && "owned", mark].filter(Boolean).join(" "),
         style: owner !== undefined && `--team:${playerColor(owner)}`,
         disabled: !action,
         "aria-label": [cellLabel({ r, c }), name].filter(Boolean).join(", "),

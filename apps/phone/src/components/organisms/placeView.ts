@@ -10,7 +10,7 @@ export function placeView(context: Context, { turn, step, total }: Extract<Phase
   const mine = turn === view.me.id;
   return turnShell(context, "place-view", turn, t.phone.place,
     gridBoard(context, {
-      onCell: ({ r, c }, piece) => (mine && !piece ? { kind: "place", tap: () => send({ type: "place", r, c }) } : undefined),
+      onCell: ({ r, c }, piece) => (mine && !piece && !view.runes.some((rune) => rune.r === r && rune.c === c) ? { kind: "place", tap: () => send({ type: "place", r, c }) } : undefined),
     }),
     el("ol", { class: "draft", role: "img", "aria-label": t.common.placeStep(step + 1, total), "data-testid": "draft" },
       ...Array.from({ length: total }, (_, i) => {

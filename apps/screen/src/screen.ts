@@ -17,7 +17,7 @@ import { textLog } from "./components/organisms/textLog.ts";
 import { diffViews } from "./utils/boardDiff.ts";
 import { formatCountdown } from "./utils/format.ts";
 
-const SOUND_OF: Partial<Record<GameEvent["type"], SoundName>> = { placed: "place", moved: "move", walled: "wall", wallBroken: "breakWall", over: "win" };
+const SOUND_OF: Partial<Record<GameEvent["type"], SoundName>> = { placed: "place", moved: "move", walled: "wall", wallBroken: "breakWall", rune: "ready", collapsed: "breakWall", over: "win" };
 
 export type ViewMessage = Extract<ServerMessage, { type: "view" }>;
 export type DebugSnapshot = {

@@ -59,6 +59,10 @@ export function describe(view: GameView, event: GameEvent): string {
       : `${nameOf(view, event.player)} moves piece ${event.piece}: ${event.path.map(cellName).join(" > ")}`;
     case "walled": return `${nameOf(view, event.player)} puts a wall ${wallName(event.wall)}`;
     case "skipped": return `${nameOf(view, event.player)} is skipped`;
+    case "rune": return `${nameOf(view, event.player)} opens the rune on ${cellName(event.cell)}: ${event.effect}`;
+    case "power": return `${nameOf(view, event.player)} uses a power: ${event.power}`;
+    case "collapsed": return `Square ${cellName(event.cell)} falls`;
+    case "faded": return "The unused runes fade";
     case "over": return `Game over. Winners: ${namesOf(view, event.winners)}`;
   }
 }
@@ -73,7 +77,9 @@ function drawBoard(view: GameView): string {
   const rows = range.flatMap((r) => {
     const cells = range.map((c) => {
       const piece = pieceAt(view, { r, c });
-      const text = piece ? `${seatLetter(piece.owner)}${piece.id} ` : ` ${owners.get(cellName({ r, c })) ?? "·"} `;
+      const at = (cell: { r: number; c: number }) => cell.r === r && cell.c === c;
+      const mark = view.holes.some(at) ? "#" : view.runes.some(at) ? "*" : view.doomed && at(view.doomed) ? "!" : undefined;
+      const text = piece ? `${seatLetter(piece.owner)}${piece.id} ` : ` ${mark ?? owners.get(cellName({ r, c })) ?? "·"} `;
       return text + (c === size - 1 || hasWall(view, { axis: "v", r, c }) ? "|" : " ");
     });
     return [` ${r + 1} |${cells.join("")}`, horizontal(r)];
@@ -88,9 +94,12 @@ function prompt(view: GameView): string[] {
     case "move": return [
       `Turn ${view.turnCount + 1}: ${nameOf(view, phase.turn)} moves a piece`,
       ...view.legalMoves.map(({ piece, to }) => `  move ${piece}: ${to.map(cellName).join(" ")}`),
+      ...view.legalPowers.map(({ piece, to }) => `  move ${piece} with power: ${to.map(cellName).join(" ")}`),
+      ...(view.legalPushes.length ? [`  push: ${view.legalPushes.map(({ piece, dir }) => `${piece} ${dir}`).join(", ")}`] : []),
       ...(view.legalBreaks.length ? [`  break: ${view.legalBreaks.map(({ piece, dir }) => `${piece} ${dir}`).join(", ")}`] : []),
     ];
     case "wall": return [`Turn ${view.turnCount + 1}: ${nameOf(view, phase.turn)} puts a wall next to piece ${phase.piece}: ${view.legalWalls.join(" ")}`];
+    case "rune": return [`${nameOf(view, phase.turn)} opened a ${phase.effect} rune: ${phase.effect === "blast" ? "blast row, or blast col" : "swap <piece>"}`];
     case "over": return [`Game over. Winners: ${namesOf(view, phase.winners)}`];
   }
 }
@@ -138,6 +147,9 @@ function commandText(command: Command): string {
     case "breakWall": return `break ${command.piece} ${command.dir}`;
     case "wall": return `wall ${command.dir}`;
     case "undo": return "undo";
+    case "push": return `push ${command.piece} ${command.dir}`;
+    case "blast": return `blast ${command.line}`;
+    case "swap": return `swap ${command.target}`;
   }
 }
 

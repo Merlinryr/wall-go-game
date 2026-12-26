@@ -1,5 +1,5 @@
 import {
-  BOARD_SIZE, BOT_KINDS, DIRS, MAX_PLAYERS, MAX_TURN_SECONDS, MIN_PLAYERS, WALL_BREAK_MODES,
+  BOARD_SIZE, BOT_KINDS, DIRS, MAX_PLAYERS, MAX_TURN_SECONDS, MIN_PLAYERS, WALL_BREAK_MODES, BLAST_LINES, GAME_MODES,
   type Cell, type GameConfig, type GameEvent, type GameView, type Phase,
 } from "@wallgo/rules";
 import { ERROR_CODES, type ErrorCode, type ErrorParams } from "./errors.ts";
@@ -107,10 +107,11 @@ const preset: Check<string> = (value, name) => {
 const config = object<Partial<GameConfig>>({
   turnSeconds: optional(integer(0, MAX_TURN_SECONDS)),
   wallBreak: optional(oneOf(...WALL_BREAK_MODES)),
+  mode: optional(oneOf(...GAME_MODES)),
 });
 
 const playerId = integer(0, MAX_PLAYERS - 1);
-const phaseAt = oneOf<Phase["at"]>("place", "move", "wall", "over");
+const phaseAt = oneOf<Phase["at"]>("place", "move", "wall", "rune", "over");
 const cell: Shape<Cell> = { r: integer(0, BOARD_SIZE - 1), c: integer(0, BOARD_SIZE - 1) };
 const piece = integer(0);
 const dir = oneOf(...DIRS);
@@ -146,6 +147,9 @@ const clientShapes: Shapes<ClientMessage> = {
   breakWall: { piece, dir },
   wall: { dir },
   undo: {},
+  push: { piece, dir },
+  blast: { line: oneOf(...BLAST_LINES) },
+  swap: { target: piece },
   dev_jump: { preset },
   dev_action: {
     action: oneOf("fillAndStart", "expireNow", "resetRoom", "setTimerMode"),

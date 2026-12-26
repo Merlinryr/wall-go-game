@@ -239,8 +239,14 @@ export function buildDynamicBoard({ view, anims }: BoardState, now: number, redu
       }
     }
 
+    for (const cell of view.holes) solid.push(box(cellToWorld(cell), [TILE + 0.1, 0.02, TILE + 0.1], rgb(0x0b0a09), { bevel: 0 }));
+    if (view.doomed) overlay.push(box(cellToWorld(view.doomed), [TILE, 0.03, TILE], rgb(0xd0402c), { kind: "pad", alpha: 0.8, glow: 0.9, pulse: true, bevel: 0 }));
+    for (const cell of view.runes) {
+      const [x, , z] = cellToWorld(cell);
+      solid.push({ at: [x, 0.03, z], size: [0.3, 0.04, 0.3], turn: turn(Math.PI / 4), color: GOLD, kind: "glow", glow: 1.4, pulse: true, bevel: 0.012 });
+    }
     for (const { id, owner, pose } of pieces) {
-      const active = phase.at === "over" ? phase.winners.includes(owner) : phase.at === "wall" ? id === phase.piece : owner === phase.turn;
+      const active = phase.at === "over" ? phase.winners.includes(owner) : phase.at === "wall" || phase.at === "rune" ? id === phase.piece : owner === phase.turn;
       if (active) lamps.push(pose);
       solid.push(...place(keep(id, playerRgb(owner), active), pose));
     }

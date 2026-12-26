@@ -33,6 +33,9 @@ const VALID: { [Type in ClientMessage["type"]]: Extract<ClientMessage, { type: T
   breakWall: [{ type: "breakWall", piece: 0, dir: "N" }],
   wall: [{ type: "wall", dir: "N" }, { type: "wall", dir: "E" }, { type: "wall", dir: "S" }, { type: "wall", dir: "W" }],
   undo: [{ type: "undo" }],
+  push: [{ type: "push", piece: 0, dir: "N" }],
+  blast: [{ type: "blast", line: "row" }, { type: "blast", line: "col" }],
+  swap: [{ type: "swap", target: 1 }],
   dev_jump: [{ type: "dev_jump", preset: "scenario:duel-basic" }],
   dev_action: [
     { type: "dev_action", action: "fillAndStart", players: 4, botKind: "random" },
@@ -107,11 +110,11 @@ const LOBBY: ServerMessage = {
 };
 const SHARED = {
   config: DEFAULT_CONFIG, boardSize: BOARD_SIZE, phase: { at: "move" as const, turn: 0 }, players: [], pieces: [], walls: [],
-  turnCount: 0, seq: 8, territories: [], legalMoves: [], legalBreaks: [], legalWalls: [],
+  turnCount: 0, seq: 8, territories: [], legalMoves: [], legalBreaks: [], legalWalls: [], legalPowers: [], legalPushes: [], runes: [], holes: [],
 };
 
 test("server messages: valid and invalid", () => {
-  const me = { id: 0, name: "Ana", wallBreaks: 1, score: 0, largest: 0 };
+  const me = { id: 0, name: "Ana", wallBreaks: 1, charge: 0, score: 0, largest: 0 };
   const valid: ServerMessage[] = [
     WELCOME,
     { type: "welcome", code: "ABCD", token: TOKEN, role: "screen" },

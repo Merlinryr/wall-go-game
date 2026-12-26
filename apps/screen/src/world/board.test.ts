@@ -45,10 +45,10 @@ const board = buildStaticBoard();
 checkBricks(board, "static board");
 need(board.every(({ at }) => Math.max(Math.abs(at[0]), Math.abs(at[2])) < STAGE_HALF + 1), "the castle stays near the stage");
 
-const config = { turnSeconds: 0, wallBreak: "off" } as const;
+const config = { turnSeconds: 0, wallBreak: "off", mode: "classic" } as const;
 const wall: Wall = { axis: "v", r: 0, c: 0, owner: 1 };
 const view = (phase: Phase, extra: Partial<GameView> = {}): BoardState => applyView(createBoardState(), {
-  viewer: "screen", config, boardSize: 7, phase, players: [], turnCount: 0, seq: 1,
+  viewer: "screen", config, boardSize: 7, phase, players: [], turnCount: 0, seq: 1, legalPowers: [], legalPushes: [], runes: [], holes: [],
   pieces: [{ id: 0, owner: 0, r: 3, c: 3 }, { id: 1, owner: 1, r: 0, c: 0 }], walls: [wall],
   territories: [{ owner: 1, cells: [{ r: 0, c: 0 }] }, { cells: [{ r: 3, c: 3 }] }],
   legalMoves: [], legalBreaks: [], legalWalls: [], ...extra,

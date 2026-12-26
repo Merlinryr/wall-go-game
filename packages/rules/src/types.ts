@@ -14,8 +14,22 @@ export type BotKind = (typeof BOT_KINDS)[number];
 export const WALL_BREAK_MODES = ["off", "auto", "on"] as const;
 export type WallBreakMode = (typeof WALL_BREAK_MODES)[number];
 
-export type GameConfig = { turnSeconds: number; wallBreak: WallBreakMode };
-export const DEFAULT_CONFIG: GameConfig = { turnSeconds: 0, wallBreak: "auto" };
+export const GAME_MODES = ["classic", "runes", "powers", "collapse"] as const;
+export type GameMode = (typeof GAME_MODES)[number];
+
+export const RUNE_EFFECTS = ["blast", "pivot", "swap", "portal", "mason", "spring"] as const;
+export type RuneEffect = (typeof RUNE_EFFECTS)[number];
+/** Runes mode: unused runes fade after this many rounds. */
+export const RUNE_ROUNDS = 6;
+/** Collapse mode: rounds between two holes. */
+export const COLLAPSE_ROUNDS = 2;
+
+export const BLAST_LINES = ["row", "col"] as const;
+export type BlastLine = (typeof BLAST_LINES)[number];
+export type Power = "jump" | "dash" | "push";
+
+export type GameConfig = { turnSeconds: number; wallBreak: WallBreakMode; mode: GameMode };
+export const DEFAULT_CONFIG: GameConfig = { turnSeconds: 0, wallBreak: "auto", mode: "classic" };
 
 export type Cell = { r: number; c: number };
 export type WallAxis = "h" | "v";
@@ -24,12 +38,17 @@ export type Edge = { axis: WallAxis; r: number; c: number };
 export type Wall = Edge & { owner: PlayerId };
 /** `id` is the index in `pieces`. */
 export type Piece = Cell & { id: number; owner: PlayerId };
-export type Board = { pieces: Piece[]; walls: Wall[] };
+export type Board = { pieces: Piece[]; walls: Wall[]; holes?: Cell[] };
+export type Rune = Cell & { effect: RuneEffect };
+/** The square that falls when `turnCount` reaches `on`. */
+export type Doomed = Cell & { on: number };
 
 export type Player = {
   id: PlayerId;
   name: string;
   wallBreaks: number;
+  /** Single-use: the Powers ability, or the Spring token of a rune. */
+  charge: number;
   score: number;
   largest: number;
 };
@@ -37,14 +56,20 @@ export type Player = {
 export type Phase =
   | { at: "place"; turn: PlayerId; step: number; total: number }
   | { at: "move"; turn: PlayerId }
-  /** `origin` is where the piece stood before its move, for `undo`. */
-  | { at: "wall"; turn: PlayerId; piece: number; origin?: Cell }
+  /** `origin` is set while `undo` is possible; `refund` gives the charge back. `more`: a second wall follows (Mason). */
+  | { at: "wall"; turn: PlayerId; piece: number; origin?: Cell; refund?: boolean; more?: boolean }
+  /** A rune that waits for a choice. */
+  | { at: "rune"; turn: PlayerId; piece: number; effect: "blast" | "swap" }
   | { at: "over"; winners: PlayerId[] };
 
 export type State = Board & {
   config: GameConfig;
   phase: Phase;
   players: Player[];
+  /** Effects are secret: views carry only the squares. */
+  runes: Rune[];
+  holes: Cell[];
+  doomed?: Doomed;
   /** Completed turns, skips not included. */
   turnCount: number;
   seq: number;
@@ -59,7 +84,10 @@ export type Command =
   | { type: "move"; piece: number; to: Cell }
   | { type: "breakWall"; piece: number; dir: Dir }
   | { type: "wall"; dir: Dir }
-  | { type: "undo" };
+  | { type: "undo" }
+  | { type: "push"; piece: number; dir: Dir }
+  | { type: "blast"; line: BlastLine }
+  | { type: "swap"; target: number };
 
 /** A component. No `owner` means empty or contested. */
 export type TerritoryInfo = { cells: Cell[]; owner?: PlayerId };
@@ -72,6 +100,10 @@ export type GameEvent =
   | { type: "moved"; player: PlayerId; piece: number; path: Cell[] }
   | { type: "walled"; player: PlayerId; piece: number; wall: Wall }
   | { type: "skipped"; player: PlayerId }
+  | { type: "rune"; player: PlayerId; piece: number; cell: Cell; effect: RuneEffect }
+  | { type: "power"; player: PlayerId; piece: number; power: Power }
+  | { type: "collapsed"; player: PlayerId; cell: Cell }
+  | { type: "faded"; player: PlayerId }
   | { type: "over"; winners: PlayerId[]; scores: Score[] };
 
 export const RULE_ERROR_CODES = [
@@ -89,6 +121,9 @@ export const RULE_ERROR_CODES = [
   "noWallThere",
   "noMoveAfterBreak",
   "wallExists",
+  "runeCell",
+  "noPower",
+  "cannotPush",
 ] as const;
 export type RuleErrorCode = (typeof RULE_ERROR_CODES)[number];
 export type RuleErrorParams = { turn?: PlayerId; phase?: Phase["at"] };
@@ -99,6 +134,7 @@ export type PublicPlayer = {
   id: PlayerId;
   name: string;
   wallBreaks: number;
+  charge: number;
   score: number;
   largest: number;
 };
@@ -107,6 +143,7 @@ export type PrivatePlayer = PublicPlayer;
 
 export type LegalMove = { piece: number; to: Cell[] };
 export type LegalBreak = { piece: number; dir: Dir; wall: Wall };
+export type LegalPush = { piece: number; dir: Dir; target: number; to: Cell };
 
 type SharedView = Board & {
   config: GameConfig;
@@ -120,6 +157,12 @@ type SharedView = Board & {
   legalMoves: LegalMove[];
   legalBreaks: LegalBreak[];
   legalWalls: Dir[];
+  /** Landings that spend the charge. */
+  legalPowers: LegalMove[];
+  legalPushes: LegalPush[];
+  runes: Cell[];
+  holes: Cell[];
+  doomed?: Doomed;
 };
 
 export type ScreenView = SharedView & { viewer: "screen" };

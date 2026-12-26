@@ -1,4 +1,4 @@
-import type { BotKind, Cell, Dir, Edge, Phase, WallBreakMode } from "@wallgo/rules";
+import type { BlastLine, BotKind, Cell, Dir, Edge, GameMode, Phase, Power, RuneEffect, WallBreakMode } from "@wallgo/rules";
 import type { ErrorCode, ErrorParams } from "../errors.ts";
 
 export const LANGS = ["en", "fr"] as const;
@@ -16,6 +16,10 @@ export type Messages = {
   dirs: Record<Dir, string>;
   botKinds: Record<BotKind, string>;
   wallBreakModes: Record<WallBreakMode, string>;
+  modes: Record<GameMode, { name: string; about: string }>;
+  runeEffects: Record<RuneEffect, string>;
+  powers: Record<Power, string>;
+  blastLines: Record<BlastLine, string>;
   link: {
     connecting: string;
     reconnecting: string;
@@ -41,6 +45,7 @@ export type Messages = {
     score: (cells: number) => string;
     largest: (cells: number) => string;
     wallBreaks: (count: number) => string;
+    charge: string;
     turn: (number: number) => string;
     turnOf: (name: string) => string;
     placeStep: (step: number, total: number) => string;
@@ -69,8 +74,12 @@ export type Messages = {
       breakWall: string;
       breakHint: string;
       mustBreak: string;
+      push: string;
+      pushHint: string;
+      powerHint: string;
     };
-    wall: { heading: string; hint: string; undo: string };
+    wall: { heading: string; hint: string; second: string; undo: string };
+    rune: { blast: string; blastHint: string; swap: string; swapHint: string };
     over: {
       youWon: string;
       gameOver: string;
@@ -89,6 +98,7 @@ export type Messages = {
     rulesTitle: string;
     turnSecondsLabel: string;
     wallBreakLabel: string;
+    modeLabel: string;
     untimed: string;
     seconds: (value: number) => string;
     pause: string;
@@ -116,6 +126,10 @@ export type Messages = {
     moved: (name: string, path: Cell[]) => string;
     walled: (name: string, wall: Edge) => string;
     skipped: (name: string) => string;
+    rune: (name: string, cell: Cell, effect: RuneEffect) => string;
+    power: (name: string, power: Power) => string;
+    collapsed: (cell: Cell) => string;
+    faded: string;
     over: (winners: string) => string;
   };
   errors: Record<ErrorCode, string | ErrorFormatter>;

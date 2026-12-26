@@ -1,4 +1,4 @@
-import { WALL_BREAK_MODES, type GameConfig, type Link, type Messages } from "@wallgo/protocol";
+import { GAME_MODES, WALL_BREAK_MODES, type GameConfig, type Link, type Messages } from "@wallgo/protocol";
 import { button } from "../atoms/button.ts";
 import { el } from "../atoms/el.ts";
 
@@ -12,17 +12,28 @@ export function rulesConfig(send: Link["send"]) {
     button("", `config-turn-${turnSeconds}`, () => send({ type: "configure", config: { turnSeconds } })));
   const breakBtns = WALL_BREAK_MODES.map((wallBreak) =>
     button("", `config-break-${wallBreak}`, () => send({ type: "configure", config: { wallBreak } })));
-  const node = el("details", { class: "rules-config", "data-testid": "rules-config" }, [
+  const modeLabel = el("span", { class: "muted" });
+  const modeAbout = el("p", { class: "hint" });
+  const modeBtns = GAME_MODES.map((mode) =>
+    button("", `config-mode-${mode}`, () => send({ type: "configure", config: { mode } })));
+  const details = el("details", { class: "rules-config", "data-testid": "rules-config" }, [
     summary,
     el("div", { class: "config-body" }, [
       el("div", { class: "row" }, [turnLabel, ...turnBtns]),
       el("div", { class: "row" }, [breakLabel, ...breakBtns]),
     ]),
   ]);
+  const node = el("div", { class: "match-setup" }, [el("div", { class: "row" }, [modeLabel, ...modeBtns]), modeAbout, details]);
 
   return {
     update(t: Messages, config: GameConfig) {
       summary.textContent = t.screen.rulesTitle;
+      modeLabel.textContent = t.screen.modeLabel;
+      modeAbout.textContent = t.modes[config.mode].about;
+      GAME_MODES.forEach((mode, i) => {
+        modeBtns[i]!.textContent = t.modes[mode].name;
+        modeBtns[i]!.setAttribute("aria-pressed", String(config.mode === mode));
+      });
       turnLabel.textContent = t.screen.turnSecondsLabel;
       breakLabel.textContent = t.screen.wallBreakLabel;
       TURN_OPTIONS.forEach((seconds, i) => {

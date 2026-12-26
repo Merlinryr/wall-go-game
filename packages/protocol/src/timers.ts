@@ -2,6 +2,7 @@ export const TIMERS = {
   place: 0,
   move: 0,
   wall: 0,
+  rune: 0,
 } as const;
 export type TimerKey = keyof typeof TIMERS;
 
@@ -11,6 +12,10 @@ export const BEATS = {
   moved: 500,
   walled: 550,
   skipped: 900,
+  rune: 1200,
+  power: 500,
+  collapsed: 900,
+  faded: 900,
   over: 0,
 } as const;
 export type BeatKey = keyof typeof BEATS;

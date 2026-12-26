@@ -351,7 +351,7 @@ test("dev actions, configure, restart, and ping timeout", async (t) => {
   await screen.send({ type: "configure", config: { wallBreak: "on" } });
   await screen.send({ type: "configure", config: { turnSeconds: 90 } });
   const { view: lobby } = await zoe.next("view", ({ view }) => view.config.turnSeconds === 90);
-  assert.deepEqual(lobby.config, { turnSeconds: 90, wallBreak: "on" });
+  assert.deepEqual(lobby.config, { turnSeconds: 90, wallBreak: "on", mode: "classic" });
   await zoe.send({ type: "configure", config: { turnSeconds: 0 } } satisfies ClientMessage);
   assert.equal((await zoe.next("error")).code, "screenOnly");
 
