@@ -4,8 +4,6 @@ Wall Go for 2 to 4 players: one shared main screen and one phone per player.
 
 The main screen shows the board in 3D (WebGPU), or in 2D when WebGPU is not available. Players join with a QR code and play by touch.
 
-[Roadmap](docs/ROADMAP.md) · [Rulebook](docs/research/RULEBOOK.md) · [Architecture](docs/research/ARCHITECTURE.md)
-
 ## Rules in short
 
 1. **Place.** Players put their pieces on a 7×7 board in snake order: 4 pieces each with 2 players, 2 pieces each with 3 or 4 players.
@@ -14,7 +12,7 @@ The main screen shows the board in 3D (WebGPU), or in 2D when WebGPU is not avai
 4. **Wall Break (optional rule).** Once per game, destroy one wall next to your piece before you move. By default this is on with 3 or 4 players.
 5. **End.** The game ends when walls separate all rivals. Your score is the number of cells in the areas that only you occupy. On a tie, the largest single area wins. If this is also equal, the win is shared.
 
-The lobby has two settings: a turn timer (off, 30, 60, 90 or 120 seconds) and Wall Break (off, auto, on). Full rules are in the [rulebook](docs/research/RULEBOOK.md).
+The lobby has two settings: a turn timer (off, 30, 60, 90 or 120 seconds) and Wall Break (off, auto, on).
 
 ## What is included
 
@@ -51,7 +49,7 @@ Open `http://localhost:3000/` for the main screen, or `http://localhost:3000/tab
 | `pnpm play` | Offline terminal runner (`pnpm play <scenario>`, `--players 2`, `--as ana --bot ben:greedy`) |
 | `pnpm play --online <CODE>` | Connects the terminal as a player phone (`--name`, `--url`, `--token`) |
 | `pnpm sim 1000 --players all --bots mixed` | Runs bot games and prints balance statistics (`--wall-break off\|auto\|on` compares the rule) |
-| `pnpm tunnel` | Runs server + `cloudflared` tunnel for remote play; `pnpm build` first ([guide](docs/research/CLOUDFLARE_TUNNEL.md)) |
+| `pnpm tunnel` | Runs server + `cloudflared` tunnel for remote play; `pnpm build` first |
 
 ## 1-Phone Dev Lab
 
