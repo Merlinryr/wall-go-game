@@ -8,12 +8,11 @@ import {
   apply, chooseBotCommand, chooseIdleCommand, configValid, createRng, DEFAULT_CONFIG, expire, filterEvents, MAX_PLAYERS, MIN_PLAYERS, newGame, viewFor,
   type BotKind, type Command, type GameEvent, type PlayerId, type State, type Step,
 } from "@wallgo/rules";
-import { buildPresetState } from "./devPresets.ts";
 import { buildJoinUrl } from "./network.ts";
 
 export type Client = { send(message: ServerMessage): void };
 type RoomMessage = Exclude<ClientMessage, { type: "create" | "join" | "rejoin" | "leave" }>;
-type RoomOptions = {
+export type RoomOptions = {
   code: string;
   baseUrl: string;
   timerScale: number;
@@ -22,7 +21,7 @@ type RoomOptions = {
   inactiveAfterMs?: number;
   seed?: number;
   /** Populated only in dev mode. */
-  dev?: { devPresets: DevPresetInfo[]; scenarios: string[] };
+  dev?: { devPresets: DevPresetInfo[]; scenarios: string[]; buildPreset?: (preset: string, names: string[], seed: number) => State };
 };
 
 type Viewer = "screen" | PlayerId;
@@ -202,7 +201,9 @@ export class Room {
     seat.awayTimer = setTimeout(() => {
       this.setInactive(seat, true);
       this.wakeBots();
-    }, this.options.inactiveAfterMs ?? 60_000).unref();
+    }, this.options.inactiveAfterMs ?? 60_000);
+    // Workers return a number here.
+    seat.awayTimer.unref?.();
   }
 
   private get inactive(): PlayerId[] {
@@ -255,7 +256,7 @@ export class Room {
   }
 
   private sendView(viewer: Viewer) {
-    const { game, clock, timerMode, paused } = this;
+    const { game, clock, timerMode, paused, options: { dev } } = this;
     const timed = Boolean(clock && game.mode === "playing" && !game.beats.length);
     this.send(viewer, {
       type: "view",
@@ -263,8 +264,8 @@ export class Room {
       ...(timed && { timeLeftMs: this.timeLeft() }),
       paused, timerMode,
       inactive: this.inactive,
-      ...(this.options.dev && this.seed !== undefined && { devSeed: this.seed }),
-      ...this.options.dev,
+      ...(dev && this.seed !== undefined && { devSeed: this.seed }),
+      ...(dev && { devPresets: dev.devPresets, scenarios: dev.scenarios }),
     });
   }
 
@@ -495,15 +496,17 @@ export class Room {
     this.broadcast();
   }
 
-  // Dev mode only: refused by server.ts when devMode is false.
+  // Dev mode only: refused by hub.ts when `dev` is unset.
 
   private jump(preset: string): CodedError | undefined {
+    const buildPreset = this.options.dev?.buildPreset;
+    if (!buildPreset) return err("devModeDisabled", "Dev mode is disabled");
     const humans = this.seats.filter(({ client }) => client);
     const names = humans.map(({ name }) => name);
     while (names.length < MAX_PLAYERS) names.push(botName(names));
     let state: State;
     try {
-      state = buildPresetState(preset, names, randomSeed());
+      state = buildPreset(preset, names, randomSeed());
     } catch (error) {
       const message = (error as Error).message;
       return err("devError", message, { message });

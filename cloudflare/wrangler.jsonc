@@ -1,0 +1,16 @@
+{
+  "name": "lab-wallgo",
+  "main": "./worker.ts",
+  "compatibility_date": "2025-07-15",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/ws", "/health", "/table", "/table/*", "/table.html", "/phone"]
+  },
+  "routes": [{ "pattern": "wallgo.merlinroyer.com", "custom_domain": true }],
+  "durable_objects": { "bindings": [{ "name": "HUB", "class_name": "WallGoHub" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["WallGoHub"] }]
+}

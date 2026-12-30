@@ -9,11 +9,12 @@
   "scripts": {
     "dev": "node apps/server/src/dev.ts",
     "build": "pnpm --filter @wallgo/phone build && pnpm --filter @wallgo/screen build",
+    "build:worker": "pnpm build && node tools/build-worker.ts",
     "start": "node apps/server/src/index.ts",
     "play": "node tools/play.ts",
     "sim": "node tools/sim.ts",
     "tunnel": "node tools/tunnel.ts",
-    "test": "tsc && pnpm --filter @wallgo/phone typecheck && pnpm --filter @wallgo/screen typecheck && node --test \"packages/*/src/*.test.ts\" \"packages/protocol/src/i18n/*.test.ts\" \"apps/server/src/*.test.ts\" \"apps/screen/src/utils/*.test.ts\" \"apps/screen/src/world/*.test.ts\" \"tools/*.test.ts\"",
+    "test": "tsc && tsc -p cloudflare && pnpm --filter @wallgo/phone typecheck && pnpm --filter @wallgo/screen typecheck && node --test \"packages/*/src/*.test.ts\" \"packages/protocol/src/i18n/*.test.ts\" \"apps/server/src/*.test.ts\" \"apps/screen/src/utils/*.test.ts\" \"apps/screen/src/world/*.test.ts\" \"tools/*.test.ts\"",
     "test:e2e": "node --test tests/e2e.test.ts"
   },
   "devDependencies": {
